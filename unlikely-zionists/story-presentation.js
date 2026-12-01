@@ -7,19 +7,23 @@
   rail.className='chapter-rail';
   rail.setAttribute('role','group');
   rail.setAttribute('aria-label','Navigate the story');
-  const names=story.chapters;
-  const buttons=names.map((name,index)=>{
-    const button=document.createElement('button');button.type='button';
-    button.setAttribute('aria-label',name);button.title=name;
-    button.addEventListener('click',()=>story.goTo(index));
-    rail.appendChild(button);return button;
-  });
+  let names=[],buttons=[];
   viewer.appendChild(rail);
   function syncRail(){
-    const index=Number(document.querySelector('.story-card.is-active')?.dataset.index||0);
+    const current=story.chapters;
+    if(names.join('\n')!==current.join('\n')){
+      names=current;rail.replaceChildren();
+      buttons=names.map((name,index)=>{
+        const button=document.createElement('button');button.type='button';
+        button.setAttribute('aria-label',name);button.title=name;
+        button.addEventListener('click',()=>story.goTo(index));
+        rail.appendChild(button);return button;
+      });
+    }
+    const index=story.chapterIndex;
     buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});
     const imageAction=viewer.querySelector('.viewer-examine');
-    if(imageAction)imageAction.textContent=index===2?'VIEW IMAGE':'VIEW PHOTOGRAPHS';
+    if(imageAction)imageAction.textContent=viewer.classList.contains('is-news-photo')?'VIEW IMAGE':'VIEW PHOTOGRAPHS';
     const shareAction=viewer.querySelector('.story-next-action');
     if(shareAction)shareAction.hidden=index!==names.length-1;
   }
@@ -41,7 +45,7 @@
   const photo=stage.querySelector('img'),quote=stage.querySelector('blockquote');
   const previous=presentation.querySelector('.presentation-prev'),next=presentation.querySelector('.presentation-next');
   const progress=presentation.querySelector('progress'),close=presentation.querySelector('.presentation-close');
-  const photos=story.content.photos.filter(item=>item.src);
+  let photos=story.content.photos.filter(item=>item.src);
   const playback=presentation.querySelector('.presentation-playback');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const preparedImages=new Map();
@@ -105,6 +109,7 @@
   function setPaused(value){paused=value;playback.textContent=paused?'PLAY':'PAUSE';playback.setAttribute('aria-label',paused?'Play photograph presentation':'Pause photograph presentation');start();}
   function end(){++pending;loading=false;stop();clearFade();if(presentation.open)presentation.close();previousFocus?.focus({preventScroll:true});}
   explore.addEventListener('click',()=>{
+    photos=story.content.photos.filter(item=>item.src);
     if(!photos.length)return;
     previousFocus=document.activeElement;
     const artifact=viewer.classList.contains('is-news-photo');
