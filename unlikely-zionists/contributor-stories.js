@@ -73,8 +73,13 @@ window.UZContributorStories = Object.freeze([
       {
         "heading": "",
         "paragraphs": [
-          "I still believe in those values today. But the world now looks more complicated to me, and more troubling. There are extremely violent forces in this region that cannot be ignored. They want a very different future for it: not peace and brotherhood, but destruction and subjugation. Today I believe these are the dominant forces on the other side of the conflict. You can argue about how much the people themselves support them. But over the years, these forces have held the dominant political voice on that side, and they are what Israel is facing.",
-          "October 7th, and the enormous wave of support it received in Arab society. Many of the people I had seen, and hoped to see, as the bridge to peace and to a shared future turned out to be violent and bloodthirsty. They lost all empathy and humanity toward Israelis. I consider myself part of a camp that cares about the humanity of Arabs and fights for it. The other side has no interest in my humanity at all. It erases me completely. It became a struggle for survival, not for brotherhood."
+          "I still believe in those values today. But the world now looks more complicated to me, and more troubling. There are extremely violent forces in this region that cannot be ignored. They want a very different future for it: not peace and brotherhood, but destruction and subjugation. Today I believe these are the dominant forces on the other side of the conflict. You can argue about how much the people themselves support them. But over the years, these forces have held the dominant political voice on that side, and they are what Israel is facing."
+        ]
+      },
+      {
+        "heading": "October 7th, and the enormous wave of support it received in Arab society.",
+        "paragraphs": [
+          "Many of the people I had seen, and hoped to see, as the bridge to peace and to a shared future turned out to be violent and bloodthirsty. They lost all empathy and humanity toward Israelis. I consider myself part of a camp that cares about the humanity of Arabs and fights for it. The other side has no interest in my humanity at all. It erases me completely. It became a struggle for survival, not for brotherhood."
         ]
       }
     ],
