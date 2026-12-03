@@ -298,3 +298,10 @@ body{overflow:hidden;background:var(--paper)}
 @media(max-width:700px){.book-feature{right:calc(13px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:141px;gap:8px}.book-feature-cover{width:98px;margin-left:auto}.book-feature-pill{min-height:38px;padding-inline:5px;font-size:10px}}
 @media(max-height:580px){.book-feature{width:min(125px,24vw)}}
 @media(prefers-reduced-motion:reduce){.book-feature-cover,.book-feature-pill{transition:none}}
+
+/* Substack button: plum, just under the KILE JONES wordmark */
+.substack-pill{position:absolute;z-index:12;left:var(--mark-left,4.5vw);top:calc(var(--mark-bottom,70vh) + clamp(18px,3vh,36px));display:inline-flex;align-items:center;gap:10px;height:clamp(46px,6vh,56px);padding:0 clamp(20px,2vw,28px);border-radius:999px;background:#58274f;color:#fff;text-decoration:none;text-transform:uppercase;letter-spacing:.08em;font-family:"IBM Plex Mono","SFMono-Regular",Menlo,monospace;font-weight:500;font-size:clamp(13px,1.25vw,18px);white-space:nowrap;transition:background .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease)}
+@media(hover:hover){.substack-pill:hover{background:#713466;transform:translateY(-2px);box-shadow:0 12px 26px rgba(9,9,10,.2)}}
+.substack-pill:focus-visible{outline:2px solid #58274f;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.substack-pill{transition:none}}
+@media(max-width:700px){.substack-pill{top:calc(var(--mark-bottom,40vh) + 10px);height:40px;padding:0 16px;font-size:12px;gap:8px}}

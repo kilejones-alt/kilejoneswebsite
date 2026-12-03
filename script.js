@@ -375,6 +375,9 @@
       const lineGap = Math.min(size * .82, state.h * (state.mobile ? .22 : .30));
       const yTop = centerY - lineGap * .5;
       const yBottom = centerY + lineGap * .5;
+      // Lets the Substack button sit just under the name at any screen size.
+      const heroBox = document.querySelector('.hero');
+      if(heroBox){ heroBox.style.setProperty('--mark-left', left + 'px'); heroBox.style.setProperty('--mark-bottom', (yBottom + size * .46) + 'px'); }
 
       g.save();
       g.textAlign='left';
