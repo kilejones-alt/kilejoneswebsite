@@ -1,10 +1,9 @@
 .story-entry-link{display:inline-flex;align-items:center;min-height:44px;margin-bottom:28px;padding:9px 0;color:var(--ruby);font:600 12px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.04em;text-decoration:none;border-bottom:1px solid currentColor}
 .story-invitation{max-width:540px;color:var(--ruby)}
 .story-invitation p{margin:0 0 18px}
-.story-invitation .invitation-lead{font:400 clamp(24px,2.4vw,34px)/1.3 'Fraunces',Georgia,serif;text-wrap:pretty}
-.story-invitation .invitation-question{font:400 clamp(18px,1.6vw,23px)/1.45 'Fraunces',Georgia,serif;text-wrap:pretty}
-.story-invitation .invitation-prompt{margin-top:28px;font:500 16px/1.6 'DM Sans',Arial,sans-serif}
-.story-invitation .invitation-identity{font:400 13px/1.6 'DM Sans',Arial,sans-serif}
+.story-invitation .invitation-copy{font:400 clamp(16px,1.45vw,18px)/1.75 'DM Sans',Arial,sans-serif;text-wrap:pretty}
+.submit .submit-intro{min-height:260px;align-items:center}
+.submit .submit-big{font:600 clamp(42px,5.5vw,76px)/1.08 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-.025em;text-transform:none}
 .invitation-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid currentColor;color:inherit;text-decoration:none;font:600 12px/1.4 'DM Sans',Arial,sans-serif}
 /* Navigation and editorial rhythm, layered over the existing motion direction. */
 .deck-caption{display:flex;align-items:center;justify-content:center;gap:20px;color:var(--ruby);font:500 11px/1.4 'DM Sans',Arial,sans-serif;letter-spacing:.04em;margin:20px 0 0}
@@ -58,3 +57,12 @@
 }
 
 @media(max-width:600px){.story-entry-link{margin-left:21px;margin-right:21px;font-size:11px}}
+
+/* Give every content action the same tactile response while keeping the story deck's own motion. */
+:is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button,.submit .form-controls button,.community-reading-list a){transition:translate .22s ease,filter .22s ease;translate:0 0}
+@media(hover:hover) and (pointer:fine){
+ :is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button:not(:disabled),.submit .form-controls button:not(:disabled),.community-reading-list a):hover{translate:0 -5px}
+}
+:is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button:not(:disabled),.submit .form-controls button:not(:disabled),.community-reading-list a):active{translate:0 -2px}
+.community-information details:focus-within{translate:0 -5px}
+@media(prefers-reduced-motion:reduce){:is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button,.submit .form-controls button,.community-reading-list a){transition:none;translate:0 0!important}}
