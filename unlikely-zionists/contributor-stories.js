@@ -53,6 +53,47 @@ window.UZContributorStories = Object.freeze([
     ]
   },
   {
+    "key": "tobias",
+    "firstName": "Tobias",
+    "displayName": "Tobias Gisle",
+    "introQuote": "My path to and away from antizionism was almost like Kile’s in reverse.",
+    "background": "",
+    "backgroundSections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "I heard the catechism first, but not in English, in Swedish. Although I always fancied myself an intellectual, the path to activism came from the beat and the street, not from some dusty library, squirreled away behind the imposing greens of some well-cropped university lawn. I wanted to rebel from my background in the boarding schools of England and in Sweden, so I became a hardcore punk rocker, soaking up the beats of the important bands of the era. In Sweden they were vegan and radical leftist, like the most famous band of the era, Refused. Every stage dive a portent of the revolution.",
+          "Through the punks I met the anarchists, through the anarchists I met the pro-Palestinians, the dangerous, unfunny side of all the wokery that was a world that foreshadowed the explosion of intersectional politics in the US by decades. Förtryckssamverkan, we called it, the convergence of oppressions. Yes, that is correct, Swedish gets all the longest words."
+        ]
+      }
+    ],
+    "reasonTitle": "An unlikely story",
+    "reasonQuote": "",
+    "reasonSections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "Then something happened that I never intended, never wanted or asked for. I fell in love. To my eternal misery, or not, she turned out to be something that would leave me shunned and cast out of the activist world. She was kryptonite for all my activist friends. A leper. She was from the hated country. When I first took her to Sweden, where we had been studying together in England, most people would not speak to her. When she said her nationality, they would literally turn their backs. She didn't hold views they disagreed with, they simply were not interested in hearing what views she might have.",
+          "Life and the Credit Crunch of 2008 made us try to live together in Israel. My antizionist activist fever had lessened, it was hard to live in Israel and hope it would disappear, but I was by no means convinced by the people who said Israel was not the cause of the conflict. My fury had been brought down from a furious boil to a simmer, but the word “occupation” had a grip on me."
+        ]
+      },
+      {
+        "heading": "",
+        "paragraphs": [
+          "Then came October 7th. It did something to me that all previous rounds of terror had not. My daughter's amazing teacher, who can see each child for who they are, hid for 8 hours in a safe room when Hamas went from house to house outside her house killing her friends and neighbors. I had to confront the fact that the foundation was wrong.",
+          "October 7th broke something inside. It forced me to look hard in several directions. It forced me to see both Israel's vulnerability and to confront how foundational antisemitism was to the whole anti-Israel industry. I had to go back to the source. What was this furious anger I had been so attached to? Where was it coming from?"
+        ]
+      }
+    ],
+    "reasonImage": null,
+    "photos": [
+      {
+        "src": "assets/tobias-portrait.jpg",
+        "quote": "My path to and away from antizionism was almost like Kile’s in reverse."
+      }
+    ]
+  },
+  {
     "key": "lior",
     "firstName": "Lior",
     "displayName": "Lior",

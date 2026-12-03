@@ -1049,6 +1049,26 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
  }
 }
 
+/* Tobias's public Substack portrait is small; present the full image at a modest size. */
+.stories .story-card.is-tobias .photo-plane{background:var(--glacier)}
+.stories .story-card.is-tobias .photo-plane>img{
+  position:absolute;left:50%;right:auto;top:38%;
+  width:min(55%,150px);height:auto;max-height:66%;
+  object-fit:contain;object-position:center;
+  transform:translate(-50%,-50%)!important;filter:none;
+}
+#story-viewer[data-profile="tobias"].is-open.published-story:not(.is-text-chapter) .viewer-photo{
+  width:min(25vw,270px);height:min(45dvh,360px);margin-left:0;
+}
+#story-viewer[data-profile="tobias"] .viewer-photo #viewer-image{
+  width:100%;height:100%;object-fit:contain;object-position:center;
+}
+@media(max-width:650px){
+  #story-viewer[data-profile="tobias"].is-open.published-story:not(.is-text-chapter) .viewer-photo{
+    width:min(48vw,190px);height:min(29dvh,285px);margin:0;
+  }
+}
+
 </style>
 <link rel="stylesheet" href="content-update.css">
   <link rel="stylesheet" href="story-viewer.css?v=20261127-crossfade">
@@ -1120,7 +1140,8 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
             <button type="button" class="story-card copy-card" data-index="1" aria-label="Open Kile story details" style="--offset:1"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><span class="photo-placeholder-art" aria-hidden="true"><i></i><i></i><i></i></span><span class="story-card-copy"><strong>Kile is non-Jewish.</strong><p>He’s an atheist. He’s a liberal. He’s never been to Israel.</p></span></span></span></span></button>
             <button type="button" class="story-card photo-slot has-photo is-newspaper" data-index="2" aria-label="Open the historical New York Times headline in Kile’s story" style="--offset:2"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/nyt-october-2023-original.jpg" alt="" decoding="async"><span class="story-card-copy"><strong>An unlikely story</strong></span></span></span></span></button>
             <button type="button" class="story-card photo-slot has-photo is-portrait" id="story-laura" data-profile="laura" data-index="3" aria-label="Open Laura’s story" style="--offset:3"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/laura-portrait.webp" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Laura Foster</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
-            <button type="button" class="story-card photo-slot has-photo is-portrait" id="story-lior" data-profile="lior" data-index="4" aria-label="Open Lior’s story" style="--offset:4"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/lior-portrait.webp" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Lior</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
+            <button type="button" class="story-card photo-slot has-photo is-portrait is-tobias" id="story-tobias" data-profile="tobias" data-index="4" aria-label="Open Tobias’s story" style="--offset:4"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/tobias-portrait.jpg" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Tobias Gisle</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
+            <button type="button" class="story-card photo-slot has-photo is-portrait" id="story-lior" data-profile="lior" data-index="5" aria-label="Open Lior’s story" style="--offset:5"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/lior-portrait.webp" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Lior</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
           </div>
           <div class="deck-controls">
             <button id="deck-prev" type="button" class="round-arrow" aria-label="Previous photograph position"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M32 15H2m12-12L2 15l12 12"/></svg></button>
@@ -1155,7 +1176,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
               <div class="community-detail-body">
                 <div class="speaker-pair">
                   <article><h4>Kile B. Jones</h4><p>Kile writes about his journey out of antizionism and the ideas that sustained it. His work examines how language, social pressure and inherited assumptions shape convictions about Israel. He leads the project’s North American participant and partner outreach.</p><a href="#story-kile">Read Kile’s story</a></article>
-                  <article><h4>Tobias Gisle</h4><p>Tobias is a Swedish writer and educator living in Israel. A former activist on the Swedish left, he writes about Israel, antisemitism and the experience of reconsidering his political convictions. He coordinates the project’s Israeli partnerships and programme development.</p><a href="https://blogs.timesofisrael.com/i-was-a-swedish-leftist-now-i-stand-with-israel/" target="_blank" rel="noopener noreferrer">Read Tobias’s story</a></article>
+                  <article><h4>Tobias Gisle</h4><p>Tobias is a Swedish writer and educator living in Israel. A former activist on the Swedish left, he writes about Israel, antisemitism and the experience of reconsidering his political convictions. He coordinates the project’s Israeli partnerships and programme development.</p><a href="#story-tobias">Read Tobias’s story</a></article>
                 </div>
                 <p>Kile and Tobias are available for lectures, seminars, workshops and moderated conversations with synagogues, Hillels, schools and other organisations, in Israel and internationally. Sessions can draw on their personal journeys, examine antizionist arguments and misinformation, or help allies and people reconsidering their views find language for difficult conversations.</p>
                 <a class="community-text-link" href="mailto:kilebardenjones@gmail.com?subject=The%20Unlikely%20Zionists%20%E2%80%94%20Speaking%20and%20workshops">Enquire about a speaker or workshop</a>
