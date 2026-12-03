@@ -305,3 +305,7 @@ body{overflow:hidden;background:var(--paper)}
 .substack-pill:focus-visible{outline:2px solid #58274f;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.substack-pill{transition:none}}
 @media(max-width:700px){.substack-pill{top:calc(var(--mark-bottom,40vh) + 10px);height:40px;padding:0 16px;font-size:12px;gap:8px}}
+/* Purchase button sits on the lower edge of the book cover */
+.book-feature{gap:0}
+.book-feature-pill{position:relative;z-index:2;margin:-24px 12px 0;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+@media(max-width:700px){.book-feature-pill{margin:-18px 0 0}}
