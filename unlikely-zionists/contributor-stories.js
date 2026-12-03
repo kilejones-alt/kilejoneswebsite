@@ -88,8 +88,12 @@ window.UZContributorStories = Object.freeze([
     "reasonImage": null,
     "photos": [
       {
-        "src": "assets/tobias-portrait.jpg",
+        "src": "assets/tobias-cafe-portrait.jpg",
         "quote": "My path to and away from antizionism was almost like Kile’s in reverse."
+      },
+      {
+        "src": "assets/tobias-event-portrait.webp",
+        "quote": "I had to confront the fact that the foundation was wrong."
       }
     ]
   },
