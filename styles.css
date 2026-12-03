@@ -290,11 +290,11 @@ body,body a,body button,#hero-canvas{cursor:default!important}
 body{overflow:hidden;background:var(--paper)}
 .page-plane{position:relative;inset:auto;min-height:100svh;overflow:hidden}
 
-.book-feature{position:absolute;right:calc(27px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:12;width:190px;display:grid;gap:11px;text-transform:none}
+.book-feature{position:absolute;left:calc(27px + env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:12;width:190px;display:grid;gap:11px;text-transform:none}
 .book-feature-cover{display:block;background:#fff;box-shadow:0 12px 35px rgba(9,9,10,.22);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .book-feature-cover img{display:block;width:100%;height:auto}
 .book-feature-pill{display:flex;justify-content:center;align-items:center;min-height:39px;padding:9px 10px;border:1px solid #58274f;border-radius:999px;background:#58274f;color:#fff;font-family:"IBM Plex Sans",Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:.005em;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:0 8px 22px rgba(9,9,10,.14);transition:transform .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease)}
 @media(hover:hover){.book-feature-cover:hover{transform:translateY(-3px);box-shadow:0 17px 40px rgba(9,9,10,.26)}.book-feature-pill:hover{background:#713466;transform:translateY(-2px);box-shadow:0 12px 26px rgba(9,9,10,.2)}}
-@media(max-width:700px){.book-feature{right:calc(13px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:141px;gap:8px}.book-feature-cover{width:98px;margin-left:auto}.book-feature-pill{min-height:38px;padding-inline:5px;font-size:10px}}
+@media(max-width:700px){.book-feature{left:calc(13px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:141px;gap:8px}.book-feature-cover{width:98px;margin-right:auto}.book-feature-pill{min-height:38px;padding-inline:5px;font-size:10px}}
 @media(max-height:580px){.book-feature{width:min(125px,24vw)}}
 @media(prefers-reduced-motion:reduce){.book-feature-cover,.book-feature-pill{transition:none}}
