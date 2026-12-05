@@ -10,11 +10,15 @@ on:
       - 'hero-art-plates.js'
       - 'styles.css'
       - 'media.html'
+      - 'guests.html'
       - 'articles.html'
       - 'interviews.html'
       - 'writing.html'
       - 'media.css'
       - 'media.js'
+      - 'tests/site-source.mjs'
+      - 'tests/article-carousel.mjs'
+      - 'tests/ink-smoke.mjs'
       - 'CNAME'
       - 'robots.txt'
       - 'sitemap.xml'
@@ -42,121 +46,8 @@ jobs:
           node --check hero-ink.js
           node --check hero-art-plates.js
           node --check media.js
-      - name: Verify navigation, links and hero renderer
-        run: |
-          node <<'NODE'
-          const fs=require('fs');
-          const h=fs.readFileSync('index.html','utf8');
-          const s=fs.readFileSync('script.js','utf8');
-          const css=fs.readFileSync('styles.css','utf8');
-          const gpu=fs.readFileSync('hero-webgl.js','utf8');
-          const nav=h.substring(h.indexOf('<aside class="mobile-drawer"'),h.indexOf('</aside>'));
-          const expectedLinks = [
-            'https://kilejones.substack.com/',
-            'https://play.google.com/store/apps/details?id=com.kilejones.antizionismdetector',
-            'https://kilejones-alt.github.io/TheAntizionistGlossary/',
-            'media.html',
-            'articles.html',
-            'https://kilejones-alt.github.io/the-unlikely-zionists/'
-          ];
-          const menuLinks = Array.from(nav.matchAll(/<a href="([^"]+)"/g), match => match[1]);
-          if (JSON.stringify(menuLinks) !== JSON.stringify(expectedLinks)) throw Error('Homepage menu destinations or order changed');
-          if(nav.includes('Projects') || h.includes('>Projects<'))throw Error('Projects must be removed from homepage navigation');
-          for(const id of ['hero-canvas','menu-toggle','music-toggle','mobile-drawer']){
-            if(!h.includes('id="'+id+'"'))throw Error('Missing '+id);
-          }
-          if(!h.includes('Kile Jones</h1>') || s.includes("fitFont(g, 'KILE B.'") || !s.includes('Bowlby One SC') || !s.includes("drawTrackedText(g,'KILE',0,yTop,tracking)") || !s.includes("drawTrackedText(g,'JONES',0,yBottom,tracking)") || !s.includes("state.mobile ? .90 : .91") || !s.includes("state.mobile ? .045 : .045") || !s.includes("g.textAlign='left'") || !s.includes("state.h * (state.mobile ? .35 : .55)") || !s.includes("const lineGap = Math.min(size * .82"))
-            throw Error('KILE / JONES wordmark missing');
-          for(const file of ['assets/midnight-ceramic-v1.png','assets/balloon-rabbit-v1.png',
-            'assets/amber-resin-v1.png','assets/matte-rhino-v1.png',
-            'assets/folded-glass-v1.png','assets/silver-zio-v1.png',
-            'assets/archival-film-v1.mp4','assets/archival-film-poster-v1.jpg',
-            'assets/lenin-film-v1.mp4','assets/lenin-film-poster-v1.jpg',
-            'og-image-v2.png','icon-192-v2.png','icon-512-v2.png','apple-touch-icon-v2.png']){
-            if(!fs.existsSync(file))throw Error('Missing figure or brand asset: '+file);
-          }
-          if(h.includes('id="figures"') || h.includes('id="substack"') || h.includes('class="figure-scene') || h.includes('>Substack</a>'))
-            throw Error('Removed homepage sections or duplicate Substack link returned');
-          if(!nav.includes('>Inverted World</a>') || h.includes('class="detector-feature"') || h.includes('antizionistdetector.netlify.app'))
-            throw Error('Homepage navigation or removed detector feature incorrect');
-          for(const fn of ['drawFoilWorld','drawLiquidSilver','drawVideo','buildMask']){
-            if(!s.includes('function '+fn+'('))throw Error('Renderer missing '+fn);
-          }
-          if(!css.includes('menu-word-enter'))throw Error('Menu reveal missing');
-          if(!fs.existsSync('hero-webgl.js') || !gpu.includes("getContext('webgl2'"))throw Error('GPU material stage missing');
-          if(s.includes('function drawStars(') || s.includes('function drawStaircase('))throw Error('Rejected visuals still bundled');
-          if(!gpu.includes('SIM_SIZE=256') || !gpu.includes('oldState'))throw Error('Fluid simulation missing');
-          if(!gpu.includes('float opacity=mix(') || !gpu.includes('float feather=smoothstep('))throw Error('Liquid video reveal missing');
-          if(!s.includes('drawFluidOverlay(') || !s.includes('document.fonts?.ready.then'))throw Error('Mask/compositing initialization missing');
-          for(const font of ['Instrument+Sans','Archivo','Space+Grotesk','IBM+Plex+Sans']){
-            if(!h.includes(font))throw Error('Missing hero trial font: '+font);
-          }
-          if(!h.includes('font-src'))throw Error('Font CSP missing');
-          if(!s.includes('HERO_PROFILES') || !s.includes('nothin-final-refinement') || !s.includes('material:3'))throw Error('Run 9 final profile missing');
-          if(!s.includes('requestedTry') || !s.includes(': 9'))throw Error('Run 9 must be production default');
-          if(!s.includes('updateAdaptiveQuality') || !s.includes('qualityScale') || !s.includes('isIOS'))throw Error('Adaptive/iOS production governor missing');
-          if(!s.includes('MIDNIGHT CERAMIC') || !s.includes('AMBER RESIN') || !s.includes('FOLDED GLASS') || !s.includes('SILVER FOIL'))throw Error('Material-world cycle missing');
-          const plates=fs.readFileSync('hero-art-plates.js','utf8');
-          const overlay=fs.readFileSync('hero-gpu.js','utf8');
-          if(!fs.existsSync('hero-art-plates.js') || !fs.existsSync('hero-gpu.js'))throw Error('Preserved material renderer missing');
-          if(!h.includes('hero-ink.js?v=20261125reveal') || !h.includes('script.js?v=20261125reveal2') || !h.includes('styles.css?v=20261124surface'))throw Error('Production hero cache-buster stale');
-          for(const dormant of ['hero-webgl.js','hero-art-plates.js','hero-stage.js','hero-scenes.js','hero-gpu.js']){
-            if(h.includes('<script src="'+dormant))throw Error('Dormant material script should not load: '+dormant);
-          }
-          for(const file of ['midnight-ceramic-v1.png','amber-resin-v1.png','folded-glass-v1.png','silver-zio-v1.png'])
-            if(!plates.includes(file))throw Error('Missing art plate: '+file);
-          for(const file of ['archival-film-v1.mp4','lenin-film-v1.mp4'])
-            if(!plates.includes(file))throw Error('Missing moving-image scene: '+file);
-          if(s.includes('THE THIRD ERA FILM') || !s.includes('ARCHIVAL FOOTAGE') ||
-             !plates.includes("document.createElement(scene.film ? 'video' : 'img')"))
-            throw Error('Moving-image sequence missing');
-          if(!overlay.includes('KBJArtPlates') || !plates.includes('pointer.nx'))throw Error('Art plate interaction missing');
-          if(!overlay.includes('updatePhysicalTransform') || !overlay.includes('speedBoost') || !overlay.includes('finalQ') || !overlay.includes('256'))throw Error('Run 9 GPU refinement missing');
-          if(!overlay.includes('qualityScale') || !overlay.includes('webglcontextrestored') || !overlay.includes('this.isIOS'))throw Error('GPU adaptive/iOS recovery missing');
-          if(!s.includes('HERO_TRY>=9){pointer.glyphHover=false;return;}'))throw Error('Production pixel-readback removal missing');
-          if(!css.includes('.noise{display:none!important}'))throw Error('Clean homepage must hide grain');
-          if(!s.includes('const SHOW_MATERIALS = false') || !h.includes('preload="none"') || !h.includes('data-src="https://cdn.creativeclaw.co/'))throw Error('Material system must stay dormant and reversible');
-          const ink=fs.readFileSync('hero-ink.js','utf8');
-          if(!ink.includes('webglcontextrestored') || !ink.includes('uniform sampler2D mask') || !s.includes('window.KBJInkRenderer?.create'))throw Error('Responsive monochrome wordmark missing');
-          if(h.includes('rel="preload" as="image"') || h.includes('rel="preconnect" href="https://cdn.creativeclaw.co"'))throw Error('Dormant hero art should not download');
-          if(fs.existsSync('index (1).html'))throw Error('Obsolete Projects page must not return');
-          const cname=fs.readFileSync('CNAME','utf8').trim();
-          const robots=fs.readFileSync('robots.txt','utf8');
-          const sitemap=fs.readFileSync('sitemap.xml','utf8');
-          const media=fs.readFileSync('media.html','utf8');
-          const articles=fs.readFileSync('articles.html','utf8');
-          const mediaCss=fs.readFileSync('media.css','utf8');
-          const mediaJs=fs.readFileSync('media.js','utf8');
-          if(cname!=='kilejones.com')throw Error('Production CNAME must remain kilejones.com');
-          for(const [name,text] of [['index.html',h],['media.html',media],['articles.html',articles],['robots.txt',robots],['sitemap.xml',sitemap]]){
-            if(text.includes('kilebardenjones.com'))throw Error('Old domain leaked into '+name);
-          }
-          if(!h.includes('rel="canonical" href="https://kilejones.com/"'))throw Error('Homepage canonical incorrect');
-          if(!media.includes('rel="canonical" href="https://kilejones.com/media.html"'))throw Error('Media canonical incorrect');
-          if(!articles.includes('rel="canonical" href="https://kilejones.com/articles.html"'))throw Error('Articles canonical incorrect');
-          const interviews=fs.readFileSync('interviews.html','utf8');
-          const writing=fs.readFileSync('writing.html','utf8');
-          if(!media.includes('<title>Interviews & Podcasts — Kile Jones</title>') || (media.match(/class="reel /g)||[]).length!==10)throw Error('Interview queue missing');
-          if(media.includes('href="interviews.html"'))throw Error('Redundant Interviews self-link');
-          if(media.includes('id="articles"') || media.includes('Selected Articles') || !articles.includes('id="articles"') || !writing.includes('url=articles.html'))throw Error('Articles must be on their own page');
-          if(fs.existsSync('projects.html') || media.includes('href="projects.html"') || interviews.includes('href="projects.html"'))throw Error('Projects destination still present');
-          if(media.includes('Melissa Brodsky') || interviews.includes('Melissa Brodsky'))throw Error('Removed conversations still listed');
-          if(!interviews.includes('History Impossible') || !interviews.includes('Lucy Tabrizi') || !interviews.includes('Jonah Platt') || !interviews.includes('Andrew Pessin'))throw Error('Interview archive incomplete');
-          if(!articles.includes('Fathom Journal') || !articles.includes('MAZL') || !articles.includes('Philosophy Now') || !articles.includes('Routledge') || !articles.includes('Chomsky'))throw Error('Article selection incomplete');
-          if(!articles.includes('media.css?v=20261124articles') || !articles.includes('media.js?v=20261124articles'))throw Error('Article asset versions stale');
-          if(!mediaCss.includes('.articles-section') || !mediaJs.includes('IntersectionObserver') || !mediaJs.includes('5000'))throw Error('Media assets incomplete');
-          const articleSection=articles.slice(articles.indexOf('id="articles"'));
-          const writingUrls=[...articleSection.matchAll(/<h3><a href="(https?:\/\/[^"]+)"/g)].map(m=>m[1]);
-          if((articleSection.match(/class="article-slide/g)||[]).length!==5 || writingUrls.length!==5 || new Set(writingUrls).size!==5)throw Error('Article queue entry count incorrect or duplicate');
-          if(articleSection.includes('I Was Wrong About Israel') || articleSection.includes('Choose an article') || articleSection.includes('rotation-toggle'))throw Error('Removed article title or controls returned');
-          if(!mediaJs.includes('article-deck') || !mediaJs.includes('pointerup') || !mediaCss.includes('.article-slide.is-leaving'))throw Error('Article motion missing');
-          if(!robots.includes('Sitemap: https://kilejones.com/sitemap.xml'))throw Error('Sitemap discovery missing');
-          for(const url of ['https://kilejones.com/','https://kilejones.com/media.html','https://kilejones.com/interviews.html','https://kilejones.com/articles.html']){
-            if(!sitemap.includes('<loc>'+url+'</loc>'))throw Error('Sitemap missing '+url);
-          }
-          if(sitemap.includes('writing.html') || sitemap.includes('projects.html'))throw Error('Retired pages in sitemap');
-                    console.log('Navigation, visual engine and accessibility selectors validated.');
-          NODE
+      - name: Verify current site structure and destinations
+        run: node tests/site-source.mjs
 
   articles:
     runs-on: ubuntu-24.04
@@ -170,6 +61,8 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Check the active WebGL wordmark
+        run: node tests/ink-smoke.mjs
       - name: Check the article carousel on desktop, laptop and phone
         run: |
           python3 -m http.server 8842 --bind 127.0.0.1 > /tmp/article-qa-server.log 2>&1 &

@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {readFileSync, existsSync} from 'node:fs';
+
+const read = name => readFileSync(name, 'utf8');
+const home = read('index.html');
+const media = read('media.html');
+const guests = read('guests.html');
+const css = read('media.css');
+const js = read('media.js');
+const hero = read('hero-ink.js');
+const script = read('script.js');
+
+const drawer = home.slice(home.indexOf('<aside class="mobile-drawer"'), home.indexOf('</aside>'));
+const links = [...drawer.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+assert.deepEqual(links, [
+  'https://kilejones.substack.com/',
+  'https://play.google.com/store/apps/details?id=com.kilejones.antizionismdetector',
+  'https://kilejones-alt.github.io/TheAntizionistGlossary/',
+  'media.html#articles',
+  'guests.html',
+  'https://kilejones-alt.github.io/the-unlikely-zionists/'
+]);
+assert.match(drawer, />Inverted World<\/a>/);
+assert.match(home, /class="book-feature"/);
+assert.match(home, /class="home-portrait"/);
+assert.match(home, /hero-ink\.js\?v=20261205depth/);
+assert.match(hero, /uniform vec2 texel,offset/);
+assert.match(hero, /letterUv=uv-vec2\(offset\.x,-offset\.y\)/);
+assert.match(script, /x:state\.cleanX,y:state\.cleanY/);
+
+const articleSlides = [...media.matchAll(/class="article-slide(?: is-active)?"/g)];
+assert.equal(articleSlides.length, 4);
+assert.ok(media.indexOf('id="articles"') < media.indexOf('id="interviews"'));
+assert.match(media.slice(media.indexOf('class="article-slide')), /Gazology, Antizionism/);
+assert.doesNotMatch(media, /I Was Wrong About Israel|Choose an article|rotation-toggle/);
+assert.equal([...media.matchAll(/class="reel /g)].length, 10);
+assert.doesNotMatch(media, /Melissa Brodsky/);
+assert.match(js, /setTimeout\(\(\) => show\(current \+ 1\), 4000\)/);
+
+assert.equal([...guests.matchAll(/class="reel /g)].length, 5);
+for (const name of ['pessin-kile', 'jonah-kile', 'tali-kile', 'debbie-kile']) {
+  assert.match(guests, new RegExp('assets/media/' + name + '-cover\\.webp'));
+  assert.ok(existsSync('assets/media/' + name + '-cover.webp'));
+}
+assert.match(guests, /assets\/media\/levine-kile-portrait\.webp/);
+assert.match(guests, /assets\/media\/naya-podcast\.jpg/);
+assert.match(css, /reel:is\(\.tali,\.debbie,\.pessin,\.jonah\)/);
+for (const page of [media, guests]) {
+  assert.ok(page.indexOf('>Inverted World</a>') < page.indexOf('>Home</a>'));
+}
+assert.equal(read('CNAME').trim(), 'kilejones.com');
+console.log('Current navigation, media, guest covers, and hero renderer validated.');
