@@ -36,7 +36,7 @@ body{font-family:"Bricolage Grotesque",Arial,sans-serif}
 #kj-interview-row .take,#kj-interview-row .watch{position:absolute;inset:0;display:grid;place-items:center;border:0;background:transparent;cursor:pointer}
 #kj-interview-row .take::before,#kj-interview-row .watch::before{content:'';position:absolute;width:74px;height:74px;border:1px solid #ffffffbd;border-radius:50%;background:#111a;backdrop-filter:blur(6px);transition:background .28s,transform .28s,box-shadow .28s}
 #kj-interview-row .play-symbol{z-index:1;margin-left:5px;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:16px solid #fff;transition:transform .28s}
-#kj-interview-row .reel.tali :is(.take,.watch)::before,#kj-interview-row .reel.tali .play-symbol{display:none}
+#kj-interview-row .reel:is(.tali,.debbie,.pessin,.jonah) :is(.take,.watch)::before,#kj-interview-row .reel:is(.tali,.debbie,.pessin,.jonah) .play-symbol{display:none}
 #kj-interview-row .reel:hover :is(.take,.watch)::before,#kj-interview-row .reel :is(.take,.watch):focus-visible::before{background:var(--active-color);transform:scale(1.16);box-shadow:0 0 34px color-mix(in srgb,var(--active-color),transparent 25%)}
 #kj-interview-row .reel:hover .play-symbol{transform:scale(1.12)}
 #kj-interview-row :is(.take,.watch):focus-visible{outline:3px solid #fff;outline-offset:-5px}
