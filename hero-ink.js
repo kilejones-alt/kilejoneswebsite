@@ -43,20 +43,21 @@ void main(){
 precision highp float;
 in vec2 uv;
 uniform sampler2D mask,blurred,fluid;
-uniform vec2 texel;
+uniform vec2 texel,offset;
 uniform float time;
 out vec4 color;
 void main(){
- float glyph=texture(mask,uv).a,dye=texture(fluid,uv).b;
+ vec2 letterUv=uv-vec2(offset.x,-offset.y);
+ float glyph=texture(mask,letterUv).a,dye=texture(fluid,uv).b;
  float edge=max(fwidth(dye)*.95,.004);
  float torn=(sin(uv.x*113.+time*.9)*sin(uv.y*89.-time*.7)+
              sin(uv.x*53.-uv.y*71.+time*.5))*.009;
  float reveal=smoothstep(.118-edge,.118+edge,dye+torn);
- float height=pow(texture(blurred,uv).a,.53);
- float dx=pow(texture(blurred,uv+vec2(texel.x*3.,0.)).a,.53)-
-          pow(texture(blurred,uv-vec2(texel.x*3.,0.)).a,.53);
- float dy=pow(texture(blurred,uv+vec2(0.,texel.y*3.)).a,.53)-
-          pow(texture(blurred,uv-vec2(0.,texel.y*3.)).a,.53);
+ float height=pow(texture(blurred,letterUv).a,.53);
+ float dx=pow(texture(blurred,letterUv+vec2(texel.x*3.,0.)).a,.53)-
+          pow(texture(blurred,letterUv-vec2(texel.x*3.,0.)).a,.53);
+ float dy=pow(texture(blurred,letterUv+vec2(0.,texel.y*3.)).a,.53)-
+          pow(texture(blurred,letterUv-vec2(0.,texel.y*3.)).a,.53);
  vec3 normal=normalize(vec3(-dx*13.,-dy*13.,.19+height*.27));
  float horizon=smoothstep(-.72,.54,normal.y);
  float box=pow(max(dot(normal,normalize(vec3(-.47,.67,.59))),0.),12.);
@@ -106,7 +107,7 @@ void main(){
     const blurCanvas=document.createElement('canvas'),blurContext=blurCanvas.getContext('2d');
     function initialize(){
       flow=program(gl,FLOW,['previous','pointer','previousPointer','motion','aspect','delta','inject','time']);
-      composite=program(gl,COMPOSITE,['mask','blurred','fluid','texel','time']);
+      composite=program(gl,COMPOSITE,['mask','blurred','fluid','texel','offset','time']);
       glyph=texture(gl);soft=texture(gl);ready=true;
     }
     function resize(maskCanvas){
@@ -135,7 +136,7 @@ void main(){
     });
     return {
       resize,
-      render({width,height,pointerX,pointerY,impulseX,impulseY,energy=0,active=false,time=0,dt=.016}){
+      render({width,height,x:letterX=0,y:letterY=0,pointerX,pointerY,impulseX,impulseY,energy=0,active=false,time=0,dt=.016}){
         if(!ready||lost||!fields.length)return false;
         const userX=(pointerX+1)*.5,userY=(1-pointerY)*.5;
         if(active && energy>.025)lastMotionAt=time;
@@ -159,6 +160,7 @@ void main(){
           gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(composite.u[name],index);
         }
         gl.uniform2f(composite.u.texel,1/canvas.width,1/canvas.height);
+        gl.uniform2f(composite.u.offset,letterX/width,letterY/height);
         gl.uniform1f(composite.u.time,time);gl.drawArrays(gl.TRIANGLES,0,3);
         canvas.style.visibility='visible';return gl.getError()===gl.NO_ERROR;
       }

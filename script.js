@@ -736,7 +736,7 @@
       && (!coarsePointer || pointer.down);
     const nx = activeInput ? Math.max(-1,Math.min(1,pointer.nx)) : 0;
     const ny = activeInput ? Math.max(-1,Math.min(1,pointer.ny)) : 0;
-    if(portrait) portrait.style.transform=`translate3d(${(-nx*(state.mobile?5:13)).toFixed(2)}px,${(-ny*(state.mobile?4:9)).toFixed(2)}px,0)`;
+    if(portrait) portrait.style.transform=`translate3d(${(-nx*(state.mobile?5:18)).toFixed(2)}px,${(-ny*(state.mobile?4:12)).toFixed(2)}px,0)`;
     // The surface moves within its viewport; never translate the viewport
     // itself and expose empty gutters along its edges.
     [state.sceneX,state.sceneVX] = springAxis(state.sceneX,state.sceneVX,
@@ -744,8 +744,8 @@
     [state.sceneY,state.sceneVY] = springAxis(state.sceneY,state.sceneVY,
       -ny*Math.min(state.mobile?7:12,state.h*.015),dt,8);
     hero.style.transform='none';
-    const targetX = nx * Math.min(6,state.w*.006);
-    const targetY = ny * Math.min(4,state.h*.005);
+    const targetX = nx * Math.min(state.mobile?5:12,state.w*.012);
+    const targetY = ny * Math.min(state.mobile?4:8,state.h*.010);
     [state.cleanX,state.cleanVX] = springAxis(state.cleanX,state.cleanVX,targetX,dt);
     [state.cleanY,state.cleanVY] = springAxis(state.cleanY,state.cleanVY,targetY,dt);
     const warpTargetX = activeInput ? Math.max(-.65,Math.min(.65,pointer.nvx*.22)) : 0;
