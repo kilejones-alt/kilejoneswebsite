@@ -73,7 +73,7 @@ window.UZContributorStories = Object.freeze([
       {
         "heading": "",
         "paragraphs": [
-          "Then something happened that I never intended, never wanted or asked for. I fell in love. To my eternal misery, or not, she turned out to be something that would leave me shunned and cast out of the activist world. She was kryptonite for all my activist friends. A leper. She was from the hated country. When I first took her to Sweden, where we had been studying together in England, most people would not speak to her. When she said her nationality, they would literally turn their backs. She didn't hold views they disagreed with, they simply were not interested in hearing what views she might have.",
+          "Then something happened that I never intended, never wanted or asked for. I fell in love. To my eternal misery, or not, she turned out to be something that would leave me shunned and cast out of the activist world. She was kryptonite for all my activist friends. A leper. She was from the hated country. We had been studying together in England. When I first took her to Sweden, most people would not speak to her. When she said her nationality, they would literally turn their backs. She didn't hold views they disagreed with, they simply were not interested in hearing what views she might have.",
           "Life and the Credit Crunch of 2008 made us try to live together in Israel. My antizionist activist fever had lessened, it was hard to live in Israel and hope it would disappear, but I was by no means convinced by the people who said Israel was not the cause of the conflict. My fury had been brought down from a furious boil to a simmer, but the word “occupation” had a grip on me."
         ]
       },
@@ -135,50 +135,5 @@ window.UZContributorStories = Object.freeze([
         "quote": "I never thought of myself as an antizionist, even though my views were, in practice, antizionist."
       }
     ]
-  },
-  {
-    "key": "mish",
-    "firstName": "Mish",
-    "displayName": "Mish",
-    "introQuote": "I never took a particular side, but always felt that it was necessary for Israel to exist.",
-    "background": "",
-    "backgroundSections": [
-      {
-        "heading": "",
-        "paragraphs": [
-          "I’ve followed the news for over sixty years. At the school I went to, about a third of my fellow students were Jewish, so I knew about the Holocaust and the Arab-Israeli wars. I never took a particular side, but always felt that it was necessary for Israel to exist. I became more aware of the conflict about fifty years ago, listening to a play on Radio 4 about people in a Jewish village or kibbutz facing raids by Arab fighters.",
-          "At university I went through a rebellious stage, working out my left-wing and anarchist views. Over the course of a decade I came to understand that I was trying to deal with personal issues and my relationship to authority. I was put off by the more militant and extreme left of the 1970s and 1980s. I began to see that revolutionaries were as prone to authoritarianism as fascists. I settled on a commitment to centrist, free-market democracy because I thought it gave people the greatest freedom to live their lives and pursue happiness.",
-          "For years I got on with my career and didn’t engage much with politics. When conflict or terrorism involving Israel, the Palestinians and Arab neighbours came up on the news, I regarded the situation as complex and intractable, like Northern Ireland. I came to believe that nothing would change until people recognised that fighting could not solve it. I thought a two-state solution might be part of the answer, because both peoples have valid claims and a right to live in that land."
-        ]
-      },
-      {
-        "heading": "A conversation with a friend",
-        "paragraphs": [
-          "Things started to change for me during the 2008–09 conflict. I was discussing it with a radical friend and pointed out that Hamas and others could try not firing rockets into Israel. If they stopped, there would be no reason for Israel to respond. It seemed a fairly reasonable point about strategy, but I received a barrage of abuse. I was accused of racism and told that I liked seeing brown babies killed.",
-          "In the years that followed, I found it increasingly difficult to have reasonable discussions with friends on the left about Israel and “Palestine”, even though I was on the moderate centre-left myself. I pretty much stopped engaging until 7 October 2023."
-        ]
-      }
-    ],
-    "reasonTitle": "An unlikely story",
-    "reasonQuote": "",
-    "reasonSections": [
-      {
-        "heading": "7 October 2023",
-        "paragraphs": [
-          "What I witnessed on my feeds on 7 October and in the days that followed shocked me to the core. On Twitter and YouTube, I saw footage posted live by the people carrying out the attacks. It disgusted me. I could not understand how anybody could do those things to innocent men, women and children for any reason. They were enjoying themselves. It reinforced a suspicion I’d been developing about people who commit acts of terror. I had come to think that ideology gave them a justification for the awful things they already wanted to do.",
-          "What shocked me just as much was how quickly people organised mass protests in support of the terrorists and against Israel. It happened within twenty-four hours. In the following days, before Israel had a chance to mount a response, I watched protesters line the streets of major cities. It brought to mind films I’d seen of marches across Europe in support of fascist and Nazi regimes."
-        ]
-      },
-      {
-        "heading": "Speaking up",
-        "paragraphs": [
-          "Since then I’ve been outspoken among friends and family about my support for Israel, and I’ve lost many friends for doing so. Whenever I’ve come across an account of an atrocity attributed to the IDF, I’ve gone to some lengths to check what I could confirm. In the process I’ve come to see an extreme bias against Israel in media such as the BBC and in parts of the UN.",
-          "What I’ve seen in the three years since 7 October has deepened my concern about the demonisation of Israel and of Jewish communities in the diaspora. It feels like the nightmare is starting all over again. If Zionism means acknowledging the right of Jewish people to live and have a home in their historic homeland, then I support it. I don’t agree with all the ideological baggage attached to it.",
-          "The conversation has shifted from how these two peoples can live together to the idea that only one of them can live in that land. I can never support that. It’s no way to maximise the life, liberty and happiness of everyone involved."
-        ]
-      }
-    ],
-    "reasonImage": null,
-    "photos": []
   }
 ]);
