@@ -23,7 +23,10 @@
     const index=story.chapterIndex;
     buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});
     const imageAction=viewer.querySelector('.viewer-examine');
-    if(imageAction)imageAction.textContent=viewer.classList.contains('is-news-photo')?'VIEW IMAGE':'VIEW PHOTOGRAPHS';
+    if(imageAction){
+      imageAction.hidden=!story.content.photos.some(photo=>photo.src);
+      imageAction.textContent=viewer.classList.contains('is-news-photo')?'VIEW IMAGE':'VIEW PHOTOGRAPHS';
+    }
     const shareAction=viewer.querySelector('.story-next-action');
     if(shareAction)shareAction.hidden=index!==names.length-1;
   }

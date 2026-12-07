@@ -1073,7 +1073,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
 <link rel="stylesheet" href="content-update.css">
   <link rel="stylesheet" href="story-viewer.css?v=20261127-crossfade">
   <link rel="stylesheet" href="refinement.css?v=20261203">
-  <link rel="stylesheet" href="story-reading.css?v=20261130-profiles">
+  <link rel="stylesheet" href="story-reading.css?v=20261207-text-profile">
   <link rel="stylesheet" href="community-content.css?v=20261203">
 </head>
 <body>
@@ -1135,18 +1135,19 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
         </div>
         <div class="story-stage" id="story-stage">
           <div class="stage-rails" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="story-deck" id="story-deck" role="group" aria-label="Photographic story positions">
+          <div class="story-deck" id="story-deck" role="group" aria-label="Story cards">
             <button type="button" class="story-card photo-slot has-photo is-portrait" id="story-kile" data-profile="kile" data-index="0" aria-label="Open the first story: Kile B. Jones" style="--offset:0"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/kile-family-portrait.jpg" alt="" decoding="async"><span class="story-card-copy"><strong>Kile B. Jones</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
-            <button type="button" class="story-card copy-card" data-index="1" aria-label="Open Kile story details" style="--offset:1"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><span class="photo-placeholder-art" aria-hidden="true"><i></i><i></i><i></i></span><span class="story-card-copy"><strong>Kile is non-Jewish.</strong><p>He’s an atheist. He’s a liberal. He’s never been to Israel.</p></span></span></span></span></button>
-            <button type="button" class="story-card photo-slot has-photo is-newspaper" data-index="2" aria-label="Open the historical New York Times headline in Kile’s story" style="--offset:2"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/nyt-october-2023-original.jpg" alt="" decoding="async"><span class="story-card-copy"><strong>An unlikely story</strong></span></span></span></span></button>
+            <button type="button" class="story-card copy-card" data-index="1" data-chapter="1" aria-label="Open Kile’s background" style="--offset:1"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><span class="photo-placeholder-art" aria-hidden="true"><i></i><i></i><i></i></span><span class="story-card-copy"><strong>Kile is non-Jewish.</strong><p>He’s an atheist. He’s a liberal. He’s never been to Israel.</p></span></span></span></span></button>
+            <button type="button" class="story-card photo-slot has-photo is-newspaper" data-index="2" data-chapter="2" aria-label="Open the historical New York Times headline in Kile’s story" style="--offset:2"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/nyt-october-2023-original.jpg" alt="" decoding="async"><span class="story-card-copy"><strong>An unlikely story</strong></span></span></span></span></button>
             <button type="button" class="story-card photo-slot has-photo is-portrait" id="story-laura" data-profile="laura" data-index="3" aria-label="Open Laura’s story" style="--offset:3"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/laura-portrait.webp" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Laura Foster</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
             <button type="button" class="story-card photo-slot has-photo is-portrait is-tobias" id="story-tobias" data-profile="tobias" data-index="4" aria-label="Open Tobias’s story" style="--offset:4"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/tobias-cafe-portrait.jpg" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Tobias Gisle</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
             <button type="button" class="story-card photo-slot has-photo is-portrait" id="story-lior" data-profile="lior" data-index="5" aria-label="Open Lior’s story" style="--offset:5"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><img src="assets/lior-portrait.webp" alt="" loading="lazy" decoding="async"><span class="story-card-copy"><strong>Lior</strong><em>A PERSONAL STORY</em></span></span></span></span></button>
+            <button type="button" class="story-card copy-card text-profile-card" id="story-mish" data-profile="mish" data-index="6" aria-label="Open Mish’s story" style="--offset:6"><span class="card-sheet"><span class="photo-surface"><span class="photo-plane"><span class="story-card-copy"><strong>Mish</strong><span class="story-card-excerpt"></span></span></span></span></span></button>
           </div>
           <div class="deck-controls">
-            <button id="deck-prev" type="button" class="round-arrow" aria-label="Previous photograph position"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M32 15H2m12-12L2 15l12 12"/></svg></button>
+            <button id="deck-prev" type="button" class="round-arrow" aria-label="Previous story card"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M32 15H2m12-12L2 15l12 12"/></svg></button>
             <div class="deck-progress" aria-hidden="true"><i id="deck-progress-line"></i></div>
-            <button id="deck-next" type="button" class="round-arrow" aria-label="Next photograph position"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M2 15h30M20 3l12 12-12 12"/></svg></button>
+            <button id="deck-next" type="button" class="round-arrow" aria-label="Next story card"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M2 15h30M20 3l12 12-12 12"/></svg></button>
             <button id="deck-playback" type="button" aria-label="Pause story cards">PAUSE</button>
           </div>
         </div>
@@ -1224,7 +1225,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
               <h2 id="submit-title" class="submit-big">Share your story</h2>
             </div>
             <div class="reveal story-invitation">
-              <p class="invitation-copy">Did you ever imagine you’d call yourself a Zionist? Have your views of Israel changed? Are you more supportive of the Jewish state than you were before? Tell us what changed for you. A few sentences. You can use your full name, your first name, or stay anonymous.</p>
+              <p class="invitation-copy">Did you ever imagine you’d call yourself a Zionist? Have your views of Israel changed? Are you more supportive of the Jewish state than you were before? Tell us what changed for you. A few sentences are enough. You can use your full name, your first name, or stay anonymous.</p>
               <a class="invitation-link" href="#story-submission-form">Share your story</a>
             </div>
           </div>
@@ -1288,7 +1289,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
               </section>
               <section class="submission-step" data-step="3" aria-hidden="true" aria-labelledby="story-step-4">
                 <h3 id="story-step-4">Add photos, if you like.</h3>
-                <p class="step-desc">You can submit without photographs. Before any story is published, we will ask for a genuine portrait and separate permission to use it. Uploaded images remain private during review.</p>
+                <p class="step-desc">Photographs are optional. If you send any, they stay private during review. We’ll only publish them with your separate permission.</p>
                 <label class="file-drop" id="story-file-drop">
                   <strong>Choose photographs</strong><span>Up to five JPG, PNG, or WebP images · 6 MB each · 10 MB total</span>
                   <input type="file" name="photos" id="story-photos" accept="image/jpeg,image/png,image/webp" multiple>
@@ -1325,11 +1326,11 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
       <div class="viewer-door viewer-door-left" aria-hidden="true"></div>
       <div class="viewer-door viewer-door-right" aria-hidden="true"></div>
       <header class="viewer-header"><span>STORIES</span><button type="button" id="viewer-close" class="viewer-close" aria-label="Close story view"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 2l26 26M28 2L2 28"/></svg></button></header>
-      <div class="viewer-content"><button class="viewer-photo" type="button" id="viewer-photo" aria-label="Add a real photograph to this empty story template"><div class="viewer-photo-shape"></div><img alt="" id="viewer-image" hidden></button>
+      <div class="viewer-content"><button class="viewer-photo" type="button" id="viewer-photo" aria-label="View photographs"><div class="viewer-photo-shape"></div><img alt="" id="viewer-image" hidden></button>
        <article id="viewer-public-story" class="viewer-public-story" hidden aria-live="polite"><h3 id="viewer-public-name"></h3><div id="viewer-public-text"></div><div id="viewer-public-turning-point"></div></article>
       <div class="viewer-story-template" aria-hidden="true"><div class="viewer-template-rule"></div><div class="viewer-template-heading"></div><div class="viewer-template-line"></div><div class="viewer-template-line"></div><div class="viewer-template-line"></div><div class="viewer-template-line"></div><div class="viewer-template-line"></div><div class="viewer-template-foot"></div></div>
       </div>
-      <div class="viewer-controls"><button type="button" id="viewer-prev" aria-label="Previous story"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M32 15H2m12-12L2 15l12 12"/></svg></button><button type="button" id="viewer-next" aria-label="Next story"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M2 15h30M20 3l12 12-12 12"/></svg></button></div>
+      <div class="viewer-controls"><button type="button" id="viewer-prev" aria-label="Previous chapter"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M32 15H2m12-12L2 15l12 12"/></svg></button><button type="button" id="viewer-next" aria-label="Next chapter"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M2 15h30M20 3l12 12-12 12"/></svg></button></div>
     </div>
     <div class="reading-progress" aria-hidden="true"><span></span></div>
     <input type="file" id="image-picker" accept="image/*" hidden aria-label="Select an approved photograph for local preview">
@@ -1337,7 +1338,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   <script src="community-config.js?v=20261127-group"></script>
   <script src="form-mail.js?v=20261127-group"></script>
   <script src="story-content.js?v=20261127-photographs"></script>
-  <script src="contributor-stories.js?v=20261203-tobias-photos"></script>
+  <script src="contributor-stories.js?v=20261207-stories"></script>
   <script defer>
 (() => {
   'use strict';
@@ -1561,11 +1562,11 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   }
 
   function openViewer() {
-    if(activeProfile()===person)state.active=0;
-    state.chapter=0;
+    state.chapter=Number(cards[state.active].dataset.chapter || 0);
     renderCards(false);
-    state.lastFocus = document.activeElement;
+    state.lastFocus = document.activeElement === document.body ? cards[state.active] : document.activeElement;
     updateViewerImage();
+    viewer.querySelector('.viewer-content').scrollTop=0;
     state.viewerOpen = true;
     syncOverlayAccess();
     window.dispatchEvent(new CustomEvent('uz-viewer-open',{detail:{index:state.chapter}}));
@@ -1583,6 +1584,9 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     viewer.classList.remove('is-open');
     viewer.setAttribute('aria-hidden', 'true');
     viewer.inert = true;
+    if(document.getElementById(location.hash.slice(1))?.matches('.story-card')){
+      history.replaceState(history.state, '', '#stories');
+    }
     document.body.style.overflow = state.menuOpen ? 'hidden' : '';
     if (state.lastFocus instanceof HTMLElement) state.lastFocus.focus({preventScroll:true});
   }
@@ -1606,7 +1610,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   });
   viewer.addEventListener('click', event => { if (event.target === viewer) closeViewer(); });
 
-  // Swipes browse the deck; every story entry opens at the introduction.
+  // Swipes browse the deck. Contributor cards open their introduction.
   let drag = null;
   const deck = document.querySelector('#story-deck');
   const deckPlayback = document.getElementById('deck-playback');
@@ -2065,17 +2069,26 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
       window.dispatchEvent(new CustomEvent('uz-chapter-change', {detail:{index:state.chapter}}));
     }
   });
-  cards.forEach((card,index)=>{if(staticPhotoUrls[index])renderPhoto(index);});
+  cards.forEach((card,index)=>{
+    if(staticPhotoUrls[index])renderPhoto(index);
+    const excerpt=card.querySelector('.story-card-excerpt');
+    const quote=profiles.get(card.dataset.profile)?.introQuote;
+    if(excerpt && quote)excerpt.textContent='“'+quote+'”';
+  });
   renderCards(false);
   requestAnimationFrame(() => {
     document.documentElement.classList.add('is-ready');
     scheduleFrame();
     function followStoryLink(){
       const target=document.getElementById(location.hash.slice(1));
-      if(!target)return;
-      if(target.matches('.story-card')){
-        state.active=Number(target.dataset.index);renderCards(false);openViewer();
-      }else target.scrollIntoView({behavior:'instant'});
+      if(target?.matches('.story-card')){
+        state.active=Number(target.dataset.index);
+        openViewer();
+        target.scrollIntoView({block:'center',behavior:'instant'});
+      }else{
+        if(state.viewerOpen)closeViewer();
+        target?.scrollIntoView({behavior:'instant'});
+      }
     }
     if(location.hash)setTimeout(followStoryLink,10);
     addEventListener('hashchange',followStoryLink);
@@ -2457,6 +2470,6 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
 
 
 
-<script src="story-presentation.js?v=20261130-profiles"></script>
+<script src="story-presentation.js?v=20261207-stories"></script>
 </body>
 </html>

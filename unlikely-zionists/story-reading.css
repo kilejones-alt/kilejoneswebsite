@@ -24,3 +24,30 @@
  #story-viewer.is-long-chapter .viewer-content{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr)}
  #story-viewer.is-long-chapter #viewer-photo{position:sticky!important;top:3px!important;margin-bottom:0!important;height:calc(100dvh - 210px)!important}
 }
+
+.stories .text-profile-card .photo-plane{
+  display:grid;
+  place-items:center;
+  background:var(--white);
+}
+.stories .text-profile-card .photo-plane::before,
+.stories .text-profile-card .photo-plane::after{display:none}
+.stories .text-profile-card .story-card-copy{
+  position:static;
+  max-width:25em;
+  max-height:none;
+  padding:clamp(15px,3vw,36px);
+  border:0;
+  box-shadow:none;
+  background:transparent;
+}
+.stories .text-profile-card .story-card-excerpt{
+  display:block;
+  margin-top:.8em;
+  font:400 clamp(15px,1.6vw,23px)/1.45 'Fraunces',Georgia,serif;
+}
+#story-viewer.is-text-chapter.is-intro-chapter .viewer-content{
+  display:grid;
+  place-items:center;
+}
+#story-viewer .viewer-examine[hidden]{display:none!important}
