@@ -17,10 +17,10 @@ User-agent: Amazonbot
 Disallow: /
 
 User-agent: PerplexityBot
-Disallow: /
+Allow: /
 
 User-agent: OAI-SearchBot
-Disallow: /
+Allow: /
 
 User-agent: anthropic-ai
 Disallow: /
