@@ -38,13 +38,18 @@ assert.doesNotMatch(media, /Melissa Brodsky/);
 assert.match(js, /setTimeout\(\(\) => show\(current \+ 1\), 4000\)/);
 
 assert.equal([...guests.matchAll(/class="reel /g)].length, 5);
-for (const name of ['pessin-kile', 'jonah-kile', 'tali-kile', 'debbie-kile']) {
+for (const name of ['jonah-kile', 'tali-kile', 'debbie-kile']) {
   assert.match(guests, new RegExp('assets/media/' + name + '-cover\\.webp'));
   assert.ok(existsSync('assets/media/' + name + '-cover.webp'));
 }
-assert.match(guests, /assets\/media\/levine-kile-portrait\.webp/);
-assert.match(guests, /assets\/media\/naya-podcast\.jpg/);
-assert.match(css, /reel:is\(\.tali,\.debbie,\.pessin,\.jonah\)/);
+for (const name of ['kile-pessin-still.jpg', 'andrew-pessin-conncoll.jpg', 'naya-interview-original.webp']) {
+  assert.ok(guests.includes('assets/media/' + name));
+  assert.ok(existsSync('assets/media/' + name));
+}
+for (const name of ['levine-kile-portrait.webp', 'kile-pessin-still.jpg', 'kile-future-still.jpg', 'kile-lucy-still.jpg']) {
+  assert.equal([...(`${media}${guests}`).matchAll(new RegExp(name.replace('.', '\\.'), 'g'))].length, 1, `${name} must appear on only one card`);
+}
+assert.match(css, /conversation-cover/);
 for (const page of [media, guests]) {
   assert.ok(page.indexOf('>Inverted World</a>') < page.indexOf('>Home</a>'));
 }
