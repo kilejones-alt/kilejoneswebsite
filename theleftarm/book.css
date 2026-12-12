@@ -91,3 +91,6 @@ blockquote {
 @media (prefers-reduced-motion: reduce) {
   .purchase-button { transition: none; }
 }
+
+.offer-note { font-size: 12px; line-height: 1.45; color: #51484f; margin: 8px 0 0; }
+.purchase .excerpt + .excerpt { margin-top: 10px; }
