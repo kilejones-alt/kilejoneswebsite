@@ -123,3 +123,9 @@ blockquote {
 @media (prefers-reduced-motion: reduce) {
   .purchase-button { transition: none; }
 }
+
+.limited-offer { margin: 0 0 22px; max-width: 410px; }
+.offer-title { color: var(--plum); font-size: 12px; font-weight: 600; letter-spacing: .06em; margin: 0 0 5px; }
+.offer-description { color: #262026; font: 600 22px/1.2 var(--serif); margin: 0 0 7px; }
+.offer-terms { color: #696269; font-size: 12px; line-height: 1.5; margin: 0; }
+@media (max-width: 780px) { .limited-offer { margin: 0 auto 20px; } }
