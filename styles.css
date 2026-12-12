@@ -309,3 +309,7 @@ body{overflow:hidden;background:var(--paper)}
 .book-feature{gap:0}
 .book-feature-pill{position:relative;z-index:2;margin:-24px 12px 0;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 @media(max-width:700px){.book-feature-pill{margin:-18px 0 0}}
+/* Book feature: keep the cover and pill inside the screen at every size */
+.book-feature{grid-template-columns:minmax(0,1fr);max-width:calc(100vw - 26px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+.book-feature>*{min-width:0;max-width:100%}
+@media(max-height:580px){.book-feature{width:150px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}.book-feature-cover{width:min(96px,calc((100svh - 90px) * .8));margin-left:auto}.book-feature-pill{min-height:34px;padding-inline:5px;font-size:10px;margin:-16px 0 0}}
