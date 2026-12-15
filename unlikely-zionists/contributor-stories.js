@@ -179,6 +179,47 @@ window.UZContributorStories = Object.freeze([
       }
     ],
     "reasonImage": null,
+    "photos": [
+      {
+        "src": "assets/mish-portrait.webp",
+        "quote": "I never took a particular side, but always felt that it was necessary for Israel to exist."
+      }
+    ]
+  },
+  {
+    "key": "elaine",
+    "firstName": "Elaine",
+    "displayName": "Elaine",
+    "introQuote": "As antizionist hatred flooded the Internet, I went back to history to educate myself and lost my apologetic guilt about Israel.",
+    "background": "",
+    "backgroundSections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "I was born in New York just sixteen month after VJ Day, WW2, the first child of my newly-demobilized parents, who had both served in the war. They were very left-wing, progressive, socialist, anti-racist. Proudly Jewish but secular and very supportive of Israel.",
+          "My dad lost his job with the Jewish Telegraphic Agency in 1950 over refusing a loyalty oath, so we moved to Detroit, where he became a manager with the Jewish Welfare Federation. I grew up in a post-war neighbourhood in the NW of the city. There were very few Jewish families, (although unlike the NE of Detroit, Jews were allowed to live there), so I grew up quite culturally Protestant, cheerfully singing Christmas carols at school. Ours was the only house on the street filled with books, but I also watched a lot of TV. We celebrated all the Jewish feasts (skipping Yom Kippur) but also had a Christmas tree and Easter baskets when we were little. (I had two younger brothers.) Most of my parents' close friends were progressive Jews; some, like my parents, \"exiled\" from New York. But we also got on very well with our neighbours. I played with the other kids, and we all went to the public school on the corner, and attended Girl Scouts and Boy Scouts.",
+          "I also attended a secular, progressive Jewish Sunday school where I learned Bible stories when I was little and quite a lot of history as I grew, mostly Jewish history, labour history, and Zionist history. I saved dimes to plant trees in Israel.",
+          "In my mid-teens we returned to New York and to our large, close extended family, with origins in Warsaw and schtetls. I finished high school, went to McGill University in 1964, doing Arts, eventually English, and within a year was deeply engaged in left-wing student politics with my undergrad friends, mostly Montreal Jews with more recent ties to Europe than my own.",
+          "Throughout the late 1960s and 1970s I began to question Israeli policies and developed sympathies for the plight of the Palestinians, although I knew enough history to realize that the situation was \"complicated.\" Meanwhile one of my brothers made Aliyah, learned Hebrew, changed his name from \"Lewis\" to \"Yigal,\" attended the Hebrew University (English and Law), married a girl from Philadelphia, and had the first two of his four daughters. In 1976 I went to visit them in Jerusalem and took two Egged tours to the Galilee and the Sinai, still under Israeli control. I was fascinated by the country and deeply moved by my visit to David's Tomb in a dark candlelit cave underneath the small room of the Last Supper, but Tel Aviv did not feel like home: it felt like a Mediterranean city and I was definitely more northern, more European. But I very much enjoyed that visit.",
+          "In the late 1960s I was well aware of having multiple identities: American, female, Jewish, leftist, literary, and later Canadian. At different times one or another identity would predominate. Rarely did I feel defined by my Jewishness. Perhaps part of that was resistance to expectations. I was particularly appalled by the Israeli Settler movement and by Meir Kahane.",
+          "I never left Montreal, where I began teaching in the newly created college system in the early 1970s while working on my PhD, and where I met my husband, an Englishman--Yorkshireman actually--also a professor of Physics at the French Université de Montréal. I became a step-mother, and then a mother. My husband, raised Anglican, was not a man of faith, but he learned to like gefilte fish. Our daughter was raised with both cultures and identifies strongly as Jewish but is an enthusiastic keeper of Christmas and for a while made her living singing in churches."
+        ]
+      }
+    ],
+    "reasonTitle": "An unlikely story",
+    "reasonQuote": "",
+    "reasonSections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "For years I resisted formal Jewish identification. I have never been a member of a synagogue, although I will probably join a local Reform congregation where many of my progressive friends are members. For years (actually, still) I donated to Peace Now and to Rabbis for Human Rights rather than the UJA (despite my dad having worked for UJA for so many years). I always agreed that the West Bank settlements were wrong, that Netanyahu was a criminal, and that the Palestinians were victimized. My brother policed my social media to correct anything I posted about Israel, and he would send me highly critical posts that began, \"Your progressive friends ... \" I didn't understand. None of MY progressive friends believed such awful stuff.",
+          "Now I know what he meant. I guess I'm now what you would call an Oct. 8th Jew. As antizionist hatred flooded the Internet, I went back to history to educate myself and lost my apologetic guilt about Israel. I discovered some wonderfully informed, cogent voices on Facebook and Substack.",
+          "Even more shocking than the antizionism and the antisemitism, to me as a life-long educator, was the abandonment of reason, logic, critical thinking, for dogma and ideology. I've just finished reading Dara Horn's new book. Every educator, of whatever political persuasion, ought to be alarmed by what she documents. As you have documented too.",
+          "And here I am."
+        ]
+      }
+    ],
+    "reasonImage": null,
     "photos": []
   }
 ]);
