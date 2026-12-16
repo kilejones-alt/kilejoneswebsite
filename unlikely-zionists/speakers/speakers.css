@@ -1,0 +1,11 @@
+.speakers-page h1{margin-bottom:35px}
+.speakers-intro{max-width:750px;font-family:'Fraunces',Georgia,serif;font-size:clamp(20px,2vw,27px);line-height:1.5;margin:0 0 clamp(50px,7vw,85px)}
+.speaker-list{display:grid;gap:clamp(45px,7vw,90px)}
+.speaker{display:grid;grid-template-columns:minmax(220px,34%) minmax(0,1fr);align-items:center;gap:clamp(30px,6vw,85px);padding-bottom:clamp(45px,7vw,90px);border-bottom:1px solid rgba(158,0,60,.25)}
+.speaker img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;object-position:center;background:var(--glacier)}
+.speaker h2,.speaker-inquiry h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(50px,5.5vw,78px);line-height:1;color:var(--ruby);margin:0 0 24px}
+.speaker p,.speaker-inquiry p{font-size:clamp(15px,1.5vw,18px);line-height:1.7;max-width:640px}
+.speaker-topics{color:var(--ruby)}
+.speaker a,.speaker-inquiry a{display:inline-block;margin-top:15px;padding:12px 0;border-bottom:1px solid var(--ruby);color:var(--ruby);font-size:12px;font-weight:700;letter-spacing:.03em}
+.speaker-inquiry{padding-top:clamp(60px,8vw,100px)}
+@media(max-width:700px){.speaker{grid-template-columns:1fr}.speaker img{max-width:430px}.speakers-intro{font-size:20px}}

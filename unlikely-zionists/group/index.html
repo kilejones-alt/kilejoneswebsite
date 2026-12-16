@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="group.css?v=20261203">
+  <link rel="stylesheet" href="group.css?v=20261216-room">
   <script src="../community-config.js" defer></script>
   <script src="../form-mail.js" defer></script>
   <script src="group.js?v=20261203" defer></script>
@@ -41,12 +41,13 @@
         <div class="group-art" aria-hidden="true"><i></i><i></i></div>
       </div>
       <div class="group-entry">
+        <div class="group-availability"><strong>Live room</strong><p>The room is available on demand. No group session is scheduled at a set time. After you enter your name and email, the live room opens here. If you are the first person in the room, you will need to sign in; others can join as guests.</p></div>
         <form id="group-form">
           <div class="field"><label for="group-name">NAME</label><input id="group-name" name="name" autocomplete="name" maxlength="100" required></div>
           <div class="field"><label for="group-email">EMAIL</label><input id="group-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
           <label class="consent"><input type="checkbox" name="consent" required><span>I agree to be contacted by Unlikely Zionists.</span></label>
           <div class="honeypot" aria-hidden="true"><label for="group-website">Website</label><input id="group-website" name="website" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" id="group-submit" disabled>JOIN</button>
+          <button type="submit" id="group-submit" disabled>ENTER LIVE ROOM</button>
         </form>
         <p id="group-status" role="status" aria-live="polite"></p>
         <div id="group-room" hidden><div id="group-video" aria-label="Group conversation"></div><a id="group-call" class="call-link" target="_blank" rel="noopener noreferrer">JOIN THE CONVERSATION</a><p class="room-note">The first person to start a call will need to sign in; others can join as guests.</p><button id="group-back" type="button">Back</button></div>

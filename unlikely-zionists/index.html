@@ -1088,7 +1088,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
 </style>
 <link rel="stylesheet" href="content-update.css">
   <link rel="stylesheet" href="story-viewer.css?v=20261127-crossfade">
-  <link rel="stylesheet" href="refinement.css?v=20261216-crop-header">
+  <link rel="stylesheet" href="refinement.css?v=20261216-pages-menu">
   <link rel="stylesheet" href="story-reading.css?v=20261207-text-profile">
   <link rel="stylesheet" href="community-content.css?v=20261203">
 </head>
@@ -1121,7 +1121,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
 .res-panel:nth-child(2) .res-label{color:var(--white)}
 @media(max-width:600px){.res-label{font-size:clamp(20px,5.8vw,34px);max-width:7ch}}
 
-</style><nav class="fallback-nav" aria-label="Preview navigation"><a href="#stories">STORIES</a><a href="#community">COMMUNITY</a><a href="#submit">SUBMIT</a></nav></noscript>
+</style><nav class="fallback-nav" aria-label="Preview navigation"><a href="#stories">STORIES</a><a href="#community">COMMUNITY</a><a href="speakers/">SPEAKERS</a><a href="group/">GROUP</a><a href="#submit">SUBMIT</a></nav></noscript>
       </header>
 
     <nav class="menu-overlay" id="site-menu" aria-label="Site navigation" aria-hidden="true" inert>
@@ -1129,6 +1129,8 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
       <div class="menu-items">
         <a href="#stories"><span>STORIES</span><span class="arr" aria-hidden="true">→</span></a>
         <a href="#community"><span>COMMUNITY</span><span class="arr" aria-hidden="true">→</span></a>
+        <a href="speakers/"><span>SPEAKERS</span><span class="arr" aria-hidden="true">→</span></a>
+        <a href="group/"><span>GROUP</span><span class="arr" aria-hidden="true">→</span></a>
         <a href="#submit"><span>SUBMIT</span><span class="arr" aria-hidden="true">→</span></a>
       </div>
     </nav>
@@ -1169,6 +1171,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
           </div>
         </div>
         <p class="deck-caption"><span>Kile’s story</span></p>
+        <p class="story-list-link"><a href="stories/">Read each story</a></p>
         <div class="story-transition" aria-hidden="true"><span></span><span></span><span></span></div>
 
 
@@ -1197,6 +1200,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
                   <article><h4>Tobias Gisle</h4><p>Tobias is a Swedish writer and educator living in Israel. A former activist on the Swedish left, he writes about Israel, antisemitism and the experience of reconsidering his political convictions. He coordinates the project’s Israeli partnerships and programme development.</p><a href="#story-tobias">Read Tobias’s story</a></article>
                 </div>
                 <p>Kile and Tobias are available for lectures, seminars, workshops and moderated conversations with synagogues, Hillels, schools and other organisations, in Israel and internationally. Sessions can draw on their personal journeys, examine antizionist arguments and misinformation, or help allies and people reconsidering their views find language for difficult conversations.</p>
+                <a class="community-text-link" href="speakers/">Meet the speakers</a>
                 <a class="community-text-link" href="mailto:kilebardenjones@gmail.com?subject=The%20Unlikely%20Zionists%20%E2%80%94%20Speaking%20and%20workshops">Enquire about a speaker or workshop</a>
               </div>
             </details>
@@ -2235,7 +2239,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     // Transparent portals use explicit depth sorting; z-buffering would hide nearer layers.
     gl.disable(gl.DEPTH_TEST);
     const uniform={};for(const key of ['Position','Scale','Rotation','Camera','Aspect','Time','Mode','Alpha','Pulse','Shift','Color','HasPhoto','Photo'])uniform[key]=gl.getUniformLocation(program,'u'+key);
-    const obj={canvas,element,config,gl,program,uniform,pointer:[0,0],smooth:[0,0],pulse:0,pulseAt:0,progress:0,texture:null,photoReady:false,lastWidth:0,lastHeight:0,frame:0,stopped:false};
+    const obj={canvas,element,config,gl,program,uniform,pointer:[0,0],smooth:[0,0],pulse:0,pulseAt:0,progress:0,texture:null,photoReady:false,lastWidth:0,lastHeight:0,frame:0,stopped:false,rect:null,rectVersion:0};
     element.addEventListener('pointermove',e=>{
       if(reduced.matches)return;
       const b=element.getBoundingClientRect();obj.pointer[0]=((e.clientX-b.left)/Math.max(b.width,1)-.5)*2;
@@ -2325,14 +2329,15 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     // Back-to-front for alpha compositing, real z perspective occurs in vertex shader.
     return list.sort((a,b)=>a.pos[2]-b.pos[2]);
   }
-  function visible(o){
-    if(o.config.kind===4)return o.element.classList.contains('is-open');
-    const b=o.element.getBoundingClientRect();
-    return b.bottom>0&&b.top<innerHeight&&b.width>0;
-  }
+  // Section geometry changes on scroll or resize, not on every animation frame.
+  // Reuse it between changes to avoid forcing layout throughout the GPU motion.
+  let geometryVersion=1;
+  const invalidateGeometry=()=>{geometryVersion++;};
   function draw(o,seconds){
-    if(o.stopped||!visible(o))return;
-    const rect=o.element.getBoundingClientRect();
+    if(o.stopped||o.config.kind===4&&!o.element.classList.contains('is-open'))return;
+    if(o.rectVersion!==geometryVersion){o.rect=o.element.getBoundingClientRect();o.rectVersion=geometryVersion;}
+    const rect=o.rect;
+    if(o.config.kind!==4&&(rect.bottom<=0||rect.top>=innerHeight||rect.width<=0))return;
     const dpr=Math.min(devicePixelRatio||1,lowPower.matches?1.25:1.6);
     const w=Math.max(2,Math.floor(rect.width*dpr)), h=Math.max(2,Math.floor(rect.height*dpr));
     if(o.canvas.width!==w||o.canvas.height!==h){o.canvas.width=w;o.canvas.height=h;o.gl.viewport(0,0,w,h);}
@@ -2369,9 +2374,12 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   addEventListener('webglcontextrestored',()=>{location.reload();});
   let last=0,stop=false,frameRequest=0;
   const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries){const o=lookup.get(entry.target.id);if(o)o.inView=entry.isIntersecting;}
+    for(const entry of entries){const o=lookup.get(entry.target.id);if(o){o.inView=entry.isIntersecting;o.rectVersion=0;}}
   },{rootMargin:'120px'});
   contexts.filter(x=>x.config.kind!==4).forEach(x=>observer.observe(x.element));
+  addEventListener('scroll',invalidateGeometry,{passive:true});
+  addEventListener('resize',invalidateGeometry,{passive:true});
+  if(window.ResizeObserver){const sizeObserver=new ResizeObserver(invalidateGeometry);contexts.forEach(x=>sizeObserver.observe(x.element));}
   function frame(ms){
     frameRequest=0;
     if(stop||document.hidden||reduced.matches||document.getElementById('main').inert)return;

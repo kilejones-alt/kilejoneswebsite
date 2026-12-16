@@ -19,3 +19,6 @@ main{min-height:calc(100svh - 165px);display:grid;align-items:center;padding:75p
 .group-header a:active,footer a:active,.contact:active,.call-link:active,button:not(:disabled):active{translate:0 -2px}
 @media(max-width:650px){#group-video{height:65dvh;min-height:360px}}
 @media(prefers-reduced-motion:reduce){.group-header a,footer a,.contact,.call-link,button,h1{transition:none;translate:0 0!important}}
+.group-availability{margin:0 0 32px;padding:0 0 22px;border-bottom:1px solid rgba(158,0,60,.24)}
+.group-availability strong{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ruby);margin-bottom:10px}
+.group-availability p{font-size:13px;line-height:1.7;color:var(--ink);margin:0}
