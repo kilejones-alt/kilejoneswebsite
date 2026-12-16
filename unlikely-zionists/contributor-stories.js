@@ -56,7 +56,7 @@ window.UZContributorStories = Object.freeze([
     "key": "tobias",
     "firstName": "Tobias",
     "displayName": "Tobias Gisle",
-    "introQuote": "My path to and away from antizionism was almost like Kile’s in reverse.",
+    "introQuote": "I had to confront the fact that the foundation was wrong.",
     "background": "",
     "backgroundSections": [
       {
@@ -89,11 +89,11 @@ window.UZContributorStories = Object.freeze([
     "photos": [
       {
         "src": "assets/tobias-cafe-portrait.jpg",
-        "quote": "My path to and away from antizionism was almost like Kile’s in reverse."
+        "quote": "I had to confront the fact that the foundation was wrong."
       },
       {
         "src": "assets/tobias-event-portrait.webp",
-        "quote": "I had to confront the fact that the foundation was wrong."
+        "quote": "October 7th broke something inside. It forced me to look hard in several directions."
       }
     ]
   },
@@ -140,7 +140,7 @@ window.UZContributorStories = Object.freeze([
     "key": "mish",
     "firstName": "Mish",
     "displayName": "Mish",
-    "introQuote": "I never took a particular side, but always felt that it was necessary for Israel to exist.",
+    "introQuote": "Since then I’ve been outspoken among friends and family about my support for Israel, and I’ve lost many friends for doing so.",
     "background": "",
     "backgroundSections": [
       {
@@ -182,7 +182,7 @@ window.UZContributorStories = Object.freeze([
     "photos": [
       {
         "src": "assets/mish-portrait.webp",
-        "quote": "I never took a particular side, but always felt that it was necessary for Israel to exist."
+        "quote": "Since then I’ve been outspoken among friends and family about my support for Israel, and I’ve lost many friends for doing so."
       }
     ]
   },
@@ -196,7 +196,7 @@ window.UZContributorStories = Object.freeze([
       {
         "heading": "",
         "paragraphs": [
-          "I was born in New York just sixteen month after VJ Day, WW2, the first child of my newly-demobilized parents, who had both served in the war. They were very left-wing, progressive, socialist, anti-racist. Proudly Jewish but secular and very supportive of Israel.",
+          "I was born in New York just sixteen months after VJ Day, WW2, the first child of my newly-demobilized parents, who had both served in the war. They were very left-wing, progressive, socialist, anti-racist. Proudly Jewish but secular and very supportive of Israel.",
           "My dad lost his job with the Jewish Telegraphic Agency in 1950 over refusing a loyalty oath, so we moved to Detroit, where he became a manager with the Jewish Welfare Federation. I grew up in a post-war neighbourhood in the NW of the city. There were very few Jewish families, (although unlike the NE of Detroit, Jews were allowed to live there), so I grew up quite culturally Protestant, cheerfully singing Christmas carols at school. Ours was the only house on the street filled with books, but I also watched a lot of TV. We celebrated all the Jewish feasts (skipping Yom Kippur) but also had a Christmas tree and Easter baskets when we were little. (I had two younger brothers.) Most of my parents' close friends were progressive Jews; some, like my parents, \"exiled\" from New York. But we also got on very well with our neighbours. I played with the other kids, and we all went to the public school on the corner, and attended Girl Scouts and Boy Scouts.",
           "I also attended a secular, progressive Jewish Sunday school where I learned Bible stories when I was little and quite a lot of history as I grew, mostly Jewish history, labour history, and Zionist history. I saved dimes to plant trees in Israel.",
           "In my mid-teens we returned to New York and to our large, close extended family, with origins in Warsaw and schtetls. I finished high school, went to McGill University in 1964, doing Arts, eventually English, and within a year was deeply engaged in left-wing student politics with my undergrad friends, mostly Montreal Jews with more recent ties to Europe than my own.",

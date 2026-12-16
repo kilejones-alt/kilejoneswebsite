@@ -66,3 +66,9 @@
 :is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button:not(:disabled),.submit .form-controls button:not(:disabled),.community-reading-list a):active{translate:0 -2px}
 .community-information details:focus-within{translate:0 -5px}
 @media(prefers-reduced-motion:reduce){:is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button,.submit .form-controls button,.community-reading-list a){transition:none;translate:0 0!important}}
+
+/* Keep Mish's full face and shoulders within the existing portrait frame. */
+.stories #story-mish .photo-plane>img{left:0;right:0;width:100%;object-fit:cover;object-position:center 32%}
+
+/* On narrow screens the fixed wordmark yields once the hero leaves view. */
+@media(max-width:600px){body.past-hero .site-header .brand{opacity:0!important;visibility:hidden;pointer-events:none}}
