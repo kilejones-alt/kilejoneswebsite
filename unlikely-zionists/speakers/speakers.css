@@ -51,3 +51,4 @@
 .sheet-download a:hover{text-decoration:none;background:#7c002f}
 @media(max-width:700px){.speaker-links{grid-template-columns:1fr}.speaker-links a{width:100%}}
 @media(min-width:701px){.speaker>img{position:sticky;top:100px}}
+.speaker h2+p,.speaker-talks,.speaker .appearance-list{max-width:520px}
