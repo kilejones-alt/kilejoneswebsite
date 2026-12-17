@@ -43,7 +43,7 @@ void main(){
 precision highp float;
 in vec2 uv;
 uniform sampler2D mask,blurred,fluid;
-uniform vec2 texel,offset;
+uniform vec2 texel,offset,light;
 uniform float time;
 out vec4 color;
 void main(){
@@ -51,23 +51,79 @@ void main(){
  float glyph=texture(mask,letterUv).a,dye=texture(fluid,uv).b;
  float edge=max(fwidth(dye)*.95,.004);
  float torn=(sin(uv.x*113.+time*.9)*sin(uv.y*89.-time*.7)+
-             sin(uv.x*53.-uv.y*71.+time*.5))*.009;
+             sin(uv.x*53.-uv.y*71.+time*.5))*.011+
+             sin(uv.x*241.+sin(uv.y*51.)*3.)*.003;
  float reveal=smoothstep(.118-edge,.118+edge,dye+torn);
  float height=pow(texture(blurred,letterUv).a,.53);
  float dx=pow(texture(blurred,letterUv+vec2(texel.x*3.,0.)).a,.53)-
           pow(texture(blurred,letterUv-vec2(texel.x*3.,0.)).a,.53);
  float dy=pow(texture(blurred,letterUv+vec2(0.,texel.y*3.)).a,.53)-
           pow(texture(blurred,letterUv-vec2(0.,texel.y*3.)).a,.53);
- vec3 normal=normalize(vec3(-dx*13.,-dy*13.,.19+height*.27));
- float horizon=smoothstep(-.72,.54,normal.y);
- float box=pow(max(dot(normal,normalize(vec3(-.47,.67,.59))),0.),12.);
- float strip=pow(max(dot(normal,normalize(vec3(.73,.18,.66))),0.),28.);
- float folded=sin(normal.x*8.+normal.y*4.+time*.18)*.035;
- float value=clamp(.26+horizon*.48+box*.36+strip*.22+folded,.12,1.);
- vec3 silver=vec3(value*.92,value*.94,value);
+ vec2 fold=vec2(
+   sin(letterUv.y*19.+letterUv.x*7.+time*.23)*.11+
+   sin(letterUv.y*43.-letterUv.x*15.)*.037,
+   sin(letterUv.x*17.-letterUv.y*6.-time*.17)*.085);
+ vec3 normal=normalize(vec3(-dx*16.+fold.x,-dy*16.+fold.y,.25+height*.2));
+ vec3 reflected=reflect(vec3(0.,0.,-1.),normal);
+ float horizon=smoothstep(-.64,.48,reflected.y);
+ float softBox=pow(max(dot(normal,normalize(vec3(light.x*.35-.5,.72,.7))),0.),9.);
+ float sharpBox=pow(max(dot(normal,normalize(vec3(.75,-.04,.65))),0.),39.);
+ float longStrip=exp(-pow((reflected.x+light.x*.16-.24)*8.,2.));
+ float fineStrip=exp(-pow((reflected.x+light.x*.10+.38)*22.,2.));
+ float grain=fract(sin(dot(floor(letterUv*vec2(920.,640.)),
+                     vec2(12.9898,78.233)))*43758.5453)-.5;
+ float value=clamp(.16+horizon*.38+softBox*.28+sharpBox*.31+
+                   longStrip*.30+fineStrip*.24+grain*.024,.10,1.);
+ vec3 silver=vec3(value*.91,value*.94,value);
  vec3 base=mix(vec3(1.),vec3(.012),glyph);
  vec3 underneath=mix(vec3(.012),silver,glyph);
- color=vec4(mix(base,underneath,reveal),1.);
+ vec3 result=mix(base,underneath,reveal);
+ result=mix(result,vec3(.08),exp(-abs(dye-.118)*60.)*.12*glyph);
+ color=vec4(result,1.);
+}`;
+  // A projected velocity field gives the ink coherent flow after a fast stroke.
+  const DIVERGENCE = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D velocity;
+uniform vec2 cell;
+out vec4 color;
+void main(){
+ vec2 l=(texture(velocity,uv-vec2(cell.x,0.)).rg-.5)*2.;
+ vec2 r=(texture(velocity,uv+vec2(cell.x,0.)).rg-.5)*2.;
+ vec2 b=(texture(velocity,uv-vec2(0.,cell.y)).rg-.5)*2.;
+ vec2 t=(texture(velocity,uv+vec2(0.,cell.y)).rg-.5)*2.;
+ float divergence=(r.x-l.x+t.y-b.y)*.5;
+ color=vec4(clamp(.5+divergence*.45,0.,1.),0.,0.,1.);
+}`;
+  const PRESSURE = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D previous,divergence;
+uniform vec2 cell;
+out vec4 color;
+void main(){
+ float l=texture(previous,uv-vec2(cell.x,0.)).r-.5;
+ float r=texture(previous,uv+vec2(cell.x,0.)).r-.5;
+ float b=texture(previous,uv-vec2(0.,cell.y)).r-.5;
+ float t=texture(previous,uv+vec2(0.,cell.y)).r-.5;
+ float d=texture(divergence,uv).r-.5;
+ color=vec4(clamp(.5+(l+r+b+t-d)*.25,0.,1.),0.,0.,1.);
+}`;
+  const PROJECT = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D velocity,pressure;
+uniform vec2 cell;
+out vec4 color;
+void main(){
+ float l=texture(pressure,uv-vec2(cell.x,0.)).r;
+ float r=texture(pressure,uv+vec2(cell.x,0.)).r;
+ float b=texture(pressure,uv-vec2(0.,cell.y)).r;
+ float t=texture(pressure,uv+vec2(0.,cell.y)).r;
+ vec2 v=(texture(velocity,uv).rg-.5)*2.;
+ v-=vec2(r-l,t-b)*(.5/.45);
+ color=vec4(clamp(v,vec2(-.98),vec2(.98))*.5+.5,texture(velocity,uv).b,1.);
 }`;
   function compile(gl,type,source){
     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
@@ -103,11 +159,15 @@ void main(){
     canvas.setAttribute('aria-hidden','true');sourceCanvas.parentElement.append(canvas);
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
     if(!gl){canvas.remove();return null;}
-    let flow,composite,glyph,soft,fields=[],size=[1,1],ready=false,lost=false,last=null,lastPointer=null,lastMotionAt=0,wasIdle=false;
+    let flow,divergenceProgram,pressureProgram,projectProgram,composite,glyph,soft;
+    let fields=[],pressureFields=[],divergenceField=null,size=[1,1],ready=false,lost=false,last=null,lastPointer=null,lastMotionAt=0,wasIdle=false;
     const blurCanvas=document.createElement('canvas'),blurContext=blurCanvas.getContext('2d');
     function initialize(){
       flow=program(gl,FLOW,['previous','pointer','previousPointer','motion','aspect','delta','inject','time']);
-      composite=program(gl,COMPOSITE,['mask','blurred','fluid','texel','offset','time']);
+      divergenceProgram=program(gl,DIVERGENCE,['velocity','cell']);
+      pressureProgram=program(gl,PRESSURE,['previous','divergence','cell']);
+      projectProgram=program(gl,PROJECT,['velocity','pressure','cell']);
+      composite=program(gl,COMPOSITE,['mask','blurred','fluid','texel','offset','light','time']);
       glyph=texture(gl);soft=texture(gl);ready=true;
     }
     function resize(maskCanvas){
@@ -122,10 +182,14 @@ void main(){
         gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
       }
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-      for(const field of fields){gl.deleteTexture(field.t);gl.deleteFramebuffer(field.f);}
+      for(const field of [...fields,...pressureFields,divergenceField].filter(Boolean)){
+        gl.deleteTexture(field.t);gl.deleteFramebuffer(field.f);
+      }
       const w=Math.min(256,Math.max(128,Math.round(maskCanvas.width/5)));
       const h=Math.min(320,Math.max(96,Math.round(w*maskCanvas.height/maskCanvas.width)));
-      size=[w,h];fields=[target(gl,w,h),target(gl,w,h)];lastPointer=null;
+      size=[w,h];fields=[target(gl,w,h),target(gl,w,h)];
+      pressureFields=[target(gl,w,h),target(gl,w,h)];
+      divergenceField=target(gl,w,h);lastPointer=null;
     }
     try{initialize();}catch(_){canvas.remove();return null;}
     canvas.addEventListener('webglcontextlost',event=>{
@@ -154,6 +218,38 @@ void main(){
         gl.uniform1f(flow.u.aspect,width/height);gl.uniform1f(flow.u.delta,Math.max(.008,Math.min(.05,dt)));
         gl.uniform1f(flow.u.inject,inject);gl.uniform1f(flow.u.time,time);
         gl.drawArrays(gl.TRIANGLES,0,3);fields.reverse();
+        const cell=[1/size[0],1/size[1]];
+        gl.bindFramebuffer(gl.FRAMEBUFFER,divergenceField.f);
+        gl.useProgram(divergenceProgram.p);gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,fields[0].t);
+        gl.uniform1i(divergenceProgram.u.velocity,0);
+        gl.uniform2f(divergenceProgram.u.cell,...cell);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        // Reset pressure each frame; only the dye should retain a long trail.
+        gl.bindFramebuffer(gl.FRAMEBUFFER,pressureFields[0].f);
+        gl.clearColor(.5,0.,0.,1.);gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(pressureProgram.p);
+        gl.uniform2f(pressureProgram.u.cell,...cell);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D,divergenceField.t);
+        gl.uniform1i(pressureProgram.u.divergence,1);
+        for(let i=0;i<(width<700?6:11);i++){
+          gl.bindFramebuffer(gl.FRAMEBUFFER,pressureFields[1].f);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D,pressureFields[0].t);
+          gl.uniform1i(pressureProgram.u.previous,0);
+          gl.drawArrays(gl.TRIANGLES,0,3);
+          pressureFields.reverse();
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER,fields[1].f);
+        gl.useProgram(projectProgram.p);gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,fields[0].t);
+        gl.uniform1i(projectProgram.u.velocity,0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D,pressureFields[0].t);
+        gl.uniform1i(projectProgram.u.pressure,1);
+        gl.uniform2f(projectProgram.u.cell,...cell);
+        gl.drawArrays(gl.TRIANGLES,0,3);fields.reverse();
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
         gl.useProgram(composite.p);
         for(const [index,t,name] of [[0,glyph,'mask'],[1,soft,'blurred'],[2,fields[0].t,'fluid']]){
@@ -161,6 +257,7 @@ void main(){
         }
         gl.uniform2f(composite.u.texel,1/canvas.width,1/canvas.height);
         gl.uniform2f(composite.u.offset,letterX/width,letterY/height);
+        gl.uniform2f(composite.u.light,(x-.5)*2.,(y-.5)*2.);
         gl.uniform1f(composite.u.time,time);gl.drawArrays(gl.TRIANGLES,0,3);
         canvas.style.visibility='visible';return gl.getError()===gl.NO_ERROR;
       }
