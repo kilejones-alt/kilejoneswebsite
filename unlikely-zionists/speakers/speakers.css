@@ -1,9 +1,9 @@
 .speakers-page h1{margin-bottom:35px}
 .speakers-intro{max-width:750px;font-family:'Fraunces',Georgia,serif;font-size:clamp(20px,2vw,27px);line-height:1.5;margin:0 0 28px}
 .speaker-formats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 clamp(50px,7vw,85px)}
-.speaker-formats span{border:1px solid rgba(158,0,60,.35);color:var(--ruby);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.speaker-formats span{border:1.5px solid var(--ruby);color:var(--ruby);border-radius:0;padding:8px 16px;font-size:13px;font-weight:600;letter-spacing:.02em}
 .speaker-list{display:grid;gap:clamp(45px,7vw,90px)}
-.speaker{display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);align-items:start;gap:clamp(30px,6vw,85px);padding-bottom:clamp(45px,7vw,90px);border-bottom:1px solid rgba(158,0,60,.25)}
+.speaker{display:grid;grid-template-columns:minmax(220px,36%) minmax(0,1fr);align-items:start;gap:clamp(30px,6vw,85px);padding-bottom:clamp(45px,7vw,90px)}
 .speaker img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%;background:var(--glacier);box-shadow:14px 14px 0 var(--glacier);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
 @media(hover:hover){.speaker:hover img{transform:translate(-4px,-4px);box-shadow:20px 20px 0 var(--glacier)}}
 .speaker h2,.speaker-inquiry h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(50px,5.5vw,78px);line-height:1;color:var(--ruby);margin:0 0 24px}
@@ -11,11 +11,12 @@
 .speaker cite{font-style:italic}
 .speaker-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ruby);margin:30px 0 12px}
 .speaker-talks{list-style:none;padding:0;margin:0 0 10px;max-width:660px}
-.speaker-talks li{font-size:clamp(15px,1.4vw,17px);line-height:1.6;padding:12px 0 12px 22px;border-top:1px solid rgba(158,0,60,.15);position:relative}
+.speaker-talks li{font-size:clamp(15px,1.4vw,17px);line-height:1.6;padding:8px 0 8px 22px;position:relative}
 .speaker-talks li::before{content:'';position:absolute;left:0;top:22px;width:8px;height:8px;background:var(--glacier);outline:1px solid var(--ruby)}
 .speaker-talks strong{color:var(--ruby)}
 .speaker-links{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:10px}
-.speaker-links a,.form-alt a{display:inline-block;padding:12px 0;border-bottom:1px solid var(--ruby);color:var(--ruby);font-size:13px;font-weight:700;letter-spacing:.03em}
+.form-alt a{display:inline-block;padding:2px 0;color:var(--ruby);text-decoration:underline;}
+.speaker-links a{display:inline-block;padding:12px 0;color:var(--ruby);font-size:13px;font-weight:700;letter-spacing:.03em}
 .speaker-inquiry{padding-top:clamp(60px,8vw,100px);scroll-margin-top:20px}
 .speaker-form{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;max-width:820px;margin-top:30px}
 .speaker-form label{display:grid;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ruby)}
@@ -32,14 +33,22 @@
 .site-header nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:700px){.speaker{grid-template-columns:1fr}.speaker img{max-width:420px;box-shadow:10px 10px 0 var(--glacier)}.speakers-intro{font-size:20px}.speaker-form{grid-template-columns:1fr}.speaker-form button{width:100%}}
 @media(prefers-reduced-motion:reduce){.speaker img{transition:none}}
-.speaker-appearances{padding-top:clamp(60px,8vw,100px);border-bottom:1px solid rgba(158,0,60,.25);padding-bottom:clamp(50px,7vw,80px)}
-.speaker-appearances h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(46px,5vw,70px);line-height:1;color:var(--ruby);margin:0 0 10px}
-.appearance-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px)}
-.appearance-list{list-style:none;padding:0;margin:0 0 20px}
-.appearance-list a{display:grid;gap:4px;padding:14px 0;border-top:1px solid rgba(158,0,60,.15);transition:padding .3s,background .3s}
-.appearance-list a:hover{text-decoration:none;padding-left:10px;background:linear-gradient(90deg,rgba(167,243,239,.45),transparent)}
-.appearance-title{font-family:'Fraunces',Georgia,serif;font-size:clamp(16px,1.5vw,19px);line-height:1.35;color:var(--ink)}
-.appearance-meta{font-size:13px;color:var(--ruby);letter-spacing:.01em}
-.sheet-download a{display:inline-block;background:var(--glacier);color:var(--ruby);padding:15px 26px;font-weight:700;font-size:14px;letter-spacing:.04em;border:1px solid var(--ruby)}
-.sheet-download a:hover{text-decoration:none;background:#fff}
-@media(max-width:800px){.appearance-grid{grid-template-columns:1fr}}
+.speaker-links{display:grid;grid-template-columns:repeat(3,max-content);gap:10px}
+.speaker-links a{background:var(--ruby);color:#fff;padding:13px 20px;text-align:center}
+.speaker-links a:hover{text-decoration:none;background:#7c002f}
+.speaker-links a+a{background:transparent;color:var(--ruby);box-shadow:inset 0 0 0 1.5px var(--ruby)}
+.speaker-links a+a:hover{background:var(--glacier)}
+.speaker-appearances{background:#eefcfb;box-shadow:0 0 0 100vmax #eefcfb;clip-path:inset(0 -100vmax);margin-top:clamp(30px,5vw,60px);padding:clamp(60px,8vw,100px) 0}
+.appearances-inner{max-width:820px}
+.speaker-appearances h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(46px,5vw,70px);line-height:1;color:var(--ruby);margin:0 0 8px}
+.appearance-group{font:700 13px 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ruby);margin:40px 0 6px}
+.appearance-list{list-style:none;padding:0;margin:0}
+.appearance-list a{display:block;padding:12px 0;color:var(--ink)}
+.appearance-list a:hover{text-decoration:none}
+.appearance-list a:hover .appearance-title{color:var(--ruby)}
+.appearance-title{display:block;font-family:'Fraunces',Georgia,serif;font-size:clamp(18px,1.8vw,21px);line-height:1.35;transition:color .2s}
+.appearance-meta{display:block;margin-top:4px;font-size:14px;color:rgba(23,29,33,.68)}
+.sheet-download{margin:44px 0 0}
+.sheet-download a{display:inline-block;background:var(--ruby);color:#fff;padding:15px 26px;font-weight:700;font-size:14px;letter-spacing:.04em}
+.sheet-download a:hover{text-decoration:none;background:#7c002f}
+@media(max-width:700px){.speaker-links{grid-template-columns:1fr}.speaker-links a{width:100%}}
