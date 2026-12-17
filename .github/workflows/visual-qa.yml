@@ -63,6 +63,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Check the active WebGL wordmark
         run: node tests/ink-smoke.mjs
+      - name: Check homepage interaction on desktop and phone
+        run: node tests/site-preview.mjs
       - name: Check the article carousel on desktop, laptop and phone
         run: |
           python3 -m http.server 8842 --bind 127.0.0.1 > /tmp/article-qa-server.log 2>&1 &
@@ -71,4 +73,8 @@ jobs:
         if: always()
         with:
           name: article-layouts
-          path: qa-screenshots/articles-*.png
+          path: |
+            qa-screenshots/articles-*.png
+            qa-screenshots/*-hero.png
+            qa-screenshots/*-pointer.png
+            qa-screenshots/*-touch.png
