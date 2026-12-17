@@ -1,19 +1,29 @@
 User-agent: GPTBot
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: CCBot
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: ClaudeBot
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: Google-Extended
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: Bytespider
 Disallow: /
 
 User-agent: Amazonbot
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: PerplexityBot
@@ -22,13 +32,31 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: anthropic-ai
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: cohere-ai
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: Applebot-Extended
+Allow: /unlikely-zionists/
+Allow: /llms.txt
 Disallow: /
 
 User-agent: *

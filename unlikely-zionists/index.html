@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="128x128" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,30,1;9..144,600,30,1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,30,1;9..144,600,30,1&family=DM+Sans:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,30,1;9..144,600,30,1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500,30,1;9..144,600,30,1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <style>
 :root{--glacier:#a7f3ef;--ruby:#9e003c;--ink:#171d21;--white:#fff;--header-h:104px;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:0}body{margin:0;min-width:320px;background:var(--glacier);color:var(--ruby);font-family:'DM Sans',Arial,sans-serif;overflow-x:hidden}button,input{font:inherit}button{cursor:pointer}a{color:inherit}svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}img{display:block;max-width:100%}.sr-only{position:absolute!important;height:1px;width:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}:focus-visible{outline:2px solid currentColor;outline-offset:5px}
@@ -1091,6 +1091,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   <link rel="stylesheet" href="refinement.css?v=20261216-pages-menu">
   <link rel="stylesheet" href="story-reading.css?v=20261207-text-profile">
   <link rel="stylesheet" href="community-content.css?v=20261203">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://kilejones.com/unlikely-zionists/#site", "url": "https://kilejones.com/unlikely-zionists/", "name": "The Unlikely Zionists", "inLanguage": "en"}, {"@type": "Organization", "@id": "https://kilejones.com/unlikely-zionists/#org", "name": "The Unlikely Zionists", "url": "https://kilejones.com/unlikely-zionists/", "logo": "https://kilejones.com/unlikely-zionists/social-preview.png", "description": "The Unlikely Zionists brings together people who never imagined they would call themselves Zionists.", "founder": {"@id": "https://kilejones.com/#kile"}, "member": [{"@id": "https://kilejones.com/#kile"}, {"@type": "Person", "name": "Tobias Gisle", "url": "https://kilejones.com/unlikely-zionists/stories/tobias/"}]}, {"@type": "Person", "@id": "https://kilejones.com/#kile", "name": "Kile B. Jones", "url": "https://kilejones.com/", "jobTitle": "Director of Design and Creative Strategy, Stop Antizionism", "alumniOf": "Boston University", "sameAs": ["https://kilejones.substack.com/", "https://blogs.timesofisrael.com/author/kile-jones/", "https://www.instagram.com/KileBJones/", "https://www.facebook.com/KileBJones"]}, {"@type": "ItemList", "name": "Stories", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://kilejones.com/unlikely-zionists/stories/kile/"}, {"@type": "ListItem", "position": 2, "url": "https://kilejones.com/unlikely-zionists/stories/laura/"}, {"@type": "ListItem", "position": 3, "url": "https://kilejones.com/unlikely-zionists/stories/tobias/"}, {"@type": "ListItem", "position": 4, "url": "https://kilejones.com/unlikely-zionists/stories/lior/"}, {"@type": "ListItem", "position": 5, "url": "https://kilejones.com/unlikely-zionists/stories/mish/"}, {"@type": "ListItem", "position": 6, "url": "https://kilejones.com/unlikely-zionists/stories/elaine/"}]}]}</script>
 </head>
 <body>
   <div id="app">
@@ -2224,7 +2225,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     const canvas=document.createElement('canvas');
     canvas.className='gpu-scene';canvas.setAttribute('aria-hidden','true');
     element.insertBefore(canvas,element.firstChild);
-    const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:true,powerPreference:'high-performance',depth:true});
+    const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:!lowPower.matches,powerPreference:lowPower.matches?'low-power':'high-performance',depth:false,desynchronized:lowPower.matches});
     if(!gl){canvas.remove();return null;}
     const program=gl.createProgram();
     gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,vert));
@@ -2263,6 +2264,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
       gl.uniform1i(obj.uniform.Photo,0);obj.texture=tex;obj.photoReady=true;
     }catch(e){obj.photoReady=false;}
   }
+  const begin=()=>{
   let contexts=[];
   try{
     contexts=scenes.map(entry=>{
@@ -2292,7 +2294,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     const kind=o.config.kind;
     const list=[];
     const center=kind===0?1.9:kind===1?2.7:kind===4?2.1:1.6;
-    const n=o.config.number;
+    const n=lowPower.matches?Math.min(10,o.config.number):o.config.number;
     for(let i=0;i<n;i++){
       const side=i%2===0?-1:1;
       const order=Math.floor(i/2);
@@ -2398,6 +2400,12 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   addEventListener('pagehide',()=>{stop=true;suspendMotion();});
   addEventListener('pageshow',()=>{stop=false;resumeMotion();});
   resumeMotion();
+  };
+  // Phones paint the page first and build the 3D scenes once the browser is idle.
+  if(lowPower.matches&&!reduced.matches){
+    const later=()=>('requestIdleCallback' in window)?requestIdleCallback(begin,{timeout:1200}):setTimeout(begin,300);
+    if(document.readyState==='complete')later();else addEventListener('load',later,{once:true});
+  }else begin();
 })();
 
 </script>
