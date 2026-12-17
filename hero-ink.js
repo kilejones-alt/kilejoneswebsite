@@ -42,7 +42,7 @@ void main(){
   const COMPOSITE = `#version 300 es
 precision highp float;
 in vec2 uv;
-uniform sampler2D mask,blurred,fluid;
+uniform sampler2D mask,blurred,body,fluid;
 uniform vec2 texel,offset,light;
 uniform float time;
 out vec4 color;
@@ -59,11 +59,19 @@ void main(){
           pow(texture(blurred,letterUv-vec2(texel.x*3.,0.)).a,.53);
  float dy=pow(texture(blurred,letterUv+vec2(0.,texel.y*3.)).a,.53)-
           pow(texture(blurred,letterUv-vec2(0.,texel.y*3.)).a,.53);
+ // A second, broader relief field rounds the whole stroke of each letter.
+ float dome=texture(body,letterUv).a;
+ float bodyDx=texture(body,letterUv+vec2(texel.x*6.,0.)).a-
+              texture(body,letterUv-vec2(texel.x*6.,0.)).a;
+ float bodyDy=texture(body,letterUv+vec2(0.,texel.y*6.)).a-
+              texture(body,letterUv-vec2(0.,texel.y*6.)).a;
  vec2 fold=vec2(
    sin(letterUv.y*19.+letterUv.x*7.+time*.23)*.11+
    sin(letterUv.y*43.-letterUv.x*15.)*.037,
    sin(letterUv.x*17.-letterUv.y*6.-time*.17)*.085);
- vec3 normal=normalize(vec3(-dx*16.+fold.x,-dy*16.+fold.y,.25+height*.2));
+ vec3 normal=normalize(vec3(-dx*7.-bodyDx*15.+fold.x,
+                            -dy*7.-bodyDy*15.+fold.y,
+                            .25+height*.13+dome*.16));
  vec3 reflected=reflect(vec3(0.,0.,-1.),normal);
  float horizon=smoothstep(-.64,.48,reflected.y);
  float softBox=pow(max(dot(normal,normalize(vec3(light.x*.35-.5,.72,.7))),0.),9.);
@@ -72,8 +80,9 @@ void main(){
  float fineStrip=exp(-pow((reflected.x+light.x*.10+.38)*22.,2.));
  float grain=fract(sin(dot(floor(letterUv*vec2(920.,640.)),
                      vec2(12.9898,78.233)))*43758.5453)-.5;
- float value=clamp(.16+horizon*.38+softBox*.28+sharpBox*.31+
-                   longStrip*.30+fineStrip*.24+grain*.024,.10,1.);
+ float shoulder=pow(clamp(dome,0.,1.),.72)*.13;
+ float value=clamp(.13+horizon*.34+softBox*.29+sharpBox*.34+
+                   longStrip*.32+fineStrip*.24+shoulder+grain*.020,.10,1.);
  vec3 silver=vec3(value*.91,value*.94,value);
  vec3 base=mix(vec3(1.),vec3(.012),glyph);
  vec3 underneath=mix(vec3(.012),silver,glyph);
@@ -159,16 +168,17 @@ void main(){
     canvas.setAttribute('aria-hidden','true');sourceCanvas.parentElement.append(canvas);
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
     if(!gl){canvas.remove();return null;}
-    let flow,divergenceProgram,pressureProgram,projectProgram,composite,glyph,soft;
+    let flow,divergenceProgram,pressureProgram,projectProgram,composite,glyph,soft,body;
     let fields=[],pressureFields=[],divergenceField=null,size=[1,1],ready=false,lost=false,last=null,lastPointer=null,lastMotionAt=0,wasIdle=false;
     const blurCanvas=document.createElement('canvas'),blurContext=blurCanvas.getContext('2d');
+    const bodyCanvas=document.createElement('canvas'),bodyContext=bodyCanvas.getContext('2d');
     function initialize(){
       flow=program(gl,FLOW,['previous','pointer','previousPointer','motion','aspect','delta','inject','time']);
       divergenceProgram=program(gl,DIVERGENCE,['velocity','cell']);
       pressureProgram=program(gl,PRESSURE,['previous','divergence','cell']);
       projectProgram=program(gl,PROJECT,['velocity','pressure','cell']);
-      composite=program(gl,COMPOSITE,['mask','blurred','fluid','texel','offset','light','time']);
-      glyph=texture(gl);soft=texture(gl);ready=true;
+      composite=program(gl,COMPOSITE,['mask','blurred','body','fluid','texel','offset','light','time']);
+      glyph=texture(gl);soft=texture(gl);body=texture(gl);ready=true;
     }
     function resize(maskCanvas){
       if(!ready||lost)return;
@@ -177,8 +187,15 @@ void main(){
       blurContext.clearRect(0,0,blurCanvas.width,blurCanvas.height);
       blurContext.filter='blur('+Math.max(6,Math.round(maskCanvas.width/120))+'px)';
       blurContext.drawImage(maskCanvas,0,0);blurContext.filter='none';
+      // The broad field is half resolution; it is generated only on resize.
+      bodyCanvas.width=Math.max(1,Math.round(maskCanvas.width*.5));
+      bodyCanvas.height=Math.max(1,Math.round(maskCanvas.height*.5));
+      bodyContext.clearRect(0,0,bodyCanvas.width,bodyCanvas.height);
+      bodyContext.filter='blur('+Math.max(9,Math.round(bodyCanvas.width/40))+'px)';
+      bodyContext.drawImage(maskCanvas,0,0,bodyCanvas.width,bodyCanvas.height);
+      bodyContext.filter='none';
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-      for(const [t,source] of [[glyph,maskCanvas],[soft,blurCanvas]]){
+      for(const [t,source] of [[glyph,maskCanvas],[soft,blurCanvas],[body,bodyCanvas]]){
         gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
       }
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -252,7 +269,7 @@ void main(){
         gl.drawArrays(gl.TRIANGLES,0,3);fields.reverse();
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
         gl.useProgram(composite.p);
-        for(const [index,t,name] of [[0,glyph,'mask'],[1,soft,'blurred'],[2,fields[0].t,'fluid']]){
+        for(const [index,t,name] of [[0,glyph,'mask'],[1,soft,'blurred'],[2,body,'body'],[3,fields[0].t,'fluid']]){
           gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(composite.u[name],index);
         }
         gl.uniform2f(composite.u.texel,1/canvas.width,1/canvas.height);
