@@ -23,7 +23,7 @@ assert.deepEqual(links, [
 assert.match(drawer, />Inverted World<\/a>/);
 assert.match(home, /class="book-feature"/);
 assert.match(home, /class="home-portrait"/);
-assert.match(home, /hero-ink\.js\?v=20261205depth/);
+assert.match(home, /hero-ink\.js\?v=20261216fluid/);
 assert.match(hero, /uniform vec2 texel,offset/);
 assert.match(hero, /letterUv=uv-vec2\(offset\.x,-offset\.y\)/);
 assert.match(script, /x:state\.cleanX,y:state\.cleanY/);
