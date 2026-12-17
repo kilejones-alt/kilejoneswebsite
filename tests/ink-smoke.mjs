@@ -23,15 +23,30 @@ try {
     renderer.resize(mask);
     const base = {width: 980, height: 700, pointerX: .4, pointerY: -.2,
       impulseX: .2, impulseY: 0, energy: .8, active: true, time: 1, dt: 1/60};
+    const gl = document.querySelector('.hero-ink-layer').getContext('webgl2');
+    // Sample open paper away from the lettering, in bottom-up GL coordinates.
+    const sample = (x, y) => {
+      const pixel = new Uint8Array(4);
+      gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      return pixel[0];
+    };
+    const first = renderer.render({...base, x: 0, y: 0});
+    const painted = sample(686, 420) < 30;
+    const shifted = renderer.render({...base, x: 12, y: 8, time: 1.1});
+    for (let i = 1; i <= 50; i++) {
+      renderer.render({...base, time: 1.1 + i*.05, dt: .05});
+    }
+    const cleared = sample(686, 420) > 245;
+    renderer.render({...base, active: false, time: 3.7,
+      sweep: {x: .1, y: .8, strength: .8, light: 0}});
     return {
       created: true,
-      first: renderer.render({...base, x: 0, y: 0}),
-      shifted: renderer.render({...base, x: 12, y: 8, time: 1.1}),
-      layer: !!document.querySelector('.hero-ink-layer')
+      first, shifted, painted, cleared,
+      sweep: sample(98, 140) < 30
     };
   });
-  assert.deepEqual(result, {created: true, first: true, shifted: true, layer: true});
-  console.log('Live WebGL ink renderer accepted cursor depth.');
+  assert.deepEqual(result, {created: true, first: true, shifted: true, painted: true, cleared: true, sweep: true});
+  console.log('WebGL parallax, ink deposition, clearing and guided sweep passed.');
 } finally {
   await browser.close();
 }

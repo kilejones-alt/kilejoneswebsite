@@ -13,82 +13,117 @@ precision highp float;
 in vec2 uv;
 uniform sampler2D previous;
 uniform vec2 pointer,previousPointer,motion;
-uniform float aspect,delta,inject,time;
+uniform float aspect,delta,inject,time,radius;
 out vec4 color;
+const float zero=128./255.;
 void main(){
- vec2 velocity=(texture(previous,uv).rg-.5)*2.;
- vec2 origin=clamp(uv-velocity*delta*.34,vec2(.002),vec2(.998));
+ vec2 metric=vec2(aspect,1.);
+ vec2 velocity=(texture(previous,uv).rg-zero)*2.;
+ vec2 p=uv*metric;
+ // Advect the pigment in square screen units, including on tall phones.
+ vec2 q=p/radius;
+ // Rotate the backtrace in overlapping eddies, strongest in a moving wake.
+ vec2 curl=vec2(sin(q.y*3.1+time+.75*sin(2.4*q.x-time)),
+                cos(q.x*3.7-time+.9*cos(3.1*q.y+time)));
+ vec2 drift=velocity*.76+curl*(.04+min(.2,length(velocity))*.55)*min(1.,aspect);
+ vec2 origin=clamp(uv-drift*delta/metric,vec2(0.),vec2(1.));
  vec4 old=texture(previous,origin);
- vec2 carried=(old.rg-.5)*2.;
- vec2 p=uv*vec2(aspect,1.),a=previousPointer*vec2(aspect,1.),b=pointer*vec2(aspect,1.);
+ vec2 carried=(old.rg-zero)*2.;
+ vec2 a=previousPointer*metric,b=pointer*metric;
  vec2 segment=b-a;
  float along=clamp(dot(p-a,segment)/max(dot(segment,segment),.000001),0.,1.);
- vec2 offset=p-mix(a,b,along);
- vec2 cell=1./vec2(textureSize(previous,0));
- float left=texture(previous,uv-vec2(cell.x,0.)).b;
- float right=texture(previous,uv+vec2(cell.x,0.)).b;
- float bottom=texture(previous,uv-vec2(0.,cell.y)).b;
- float top=texture(previous,uv+vec2(0.,cell.y)).b;
- vec2 dyeGradient=vec2(right-left,top-bottom);
- float wobble=sin(p.x*81.+time*1.8)*sin(p.y*73.-time*1.2);
- float brush=exp(-dot(offset,offset)*(255.+wobble*58.));
- vec2 curl=vec2(-offset.y,offset.x)*brush*(.75+.2*sin(time*1.7))+
-           vec2(-dyeGradient.y,dyeGradient.x)*.018;
- vec2 newVelocity=clamp(carried*pow(.963,delta*60.)+
-   motion*brush*inject*.11+curl*inject*.23,vec2(-.85),vec2(.85));
- float dye=clamp(old.b*pow(.991,delta*60.)+brush*inject*.80,0.,1.);
- color=vec4(newVelocity*.5+.5,dye,1.);
+ vec2 r=(p-mix(a,b,along))/radius;
+ float phase=sin(2.6*q.x+1.3*q.y+time)+.56*sin(q.y*5.2-q.x*3.7-time);
+ float d=dot(r,r);
+ float shape=exp(-d*(1.53+.54*phase));
+ float wake=exp(-d*.84);
+ vec2 dir=segment/max(length(segment),.00001);
+ // A pair of vortices form on opposite sides of each moving stroke.
+ float side=dot(r,vec2(-dir.y,dir.x));
+ vec2 spin=vec2(-r.y,r.x)*(.31*phase-.88*side);
+ vec2 eddy=vec2(sin(q.y*4.+phase-time),cos(q.x*3.-phase+time));
+ vec2 drive=(motion*(1.-.8*d)+spin*length(motion)+eddy*.27)*wake;
+ vec2 v=carried*exp(-delta*3.2)+drive*inject*.46;
+ // Subtractive loss prevents low concentrations sticking in byte textures.
+ float loss=1.03+.53*sin(1.9*q.x+curl.y+.5*time)*cos(q.y*2.9+curl.x);
+ float dye=max(0.,old.b*exp(-loss*delta)-.255*delta);
+ dye=min(1.,dye+shape*inject*.89);
+ color=vec4(clamp(v,vec2(-.94),vec2(.94))*.5+zero,dye,1.);
 }`;
   const COMPOSITE = `#version 300 es
 precision highp float;
 in vec2 uv;
-uniform sampler2D mask,blurred,body,fluid;
+uniform sampler2D mask,relief,fluid;
 uniform vec2 texel,offset,light;
-uniform float time;
+uniform vec4 region;
+uniform float time,radius;
 out vec4 color;
+float hash(vec2 p) {
+ vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z);
+}
+float noise(vec2 p) {
+ vec2 i=floor(p), f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+            mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y)-.5;
+}
+float bell(float x){return exp(-x*x);}
 void main(){
  vec2 letterUv=uv-vec2(offset.x,-offset.y);
- float glyph=texture(mask,letterUv).a,dye=texture(fluid,uv).b;
- float edge=max(fwidth(dye)*.95,.004);
- float torn=(sin(uv.x*113.+time*.9)*sin(uv.y*89.-time*.7)+
-             sin(uv.x*53.-uv.y*71.+time*.5))*.011+
-             sin(uv.x*241.+sin(uv.y*51.)*3.)*.003;
- float reveal=smoothstep(.118-edge,.118+edge,dye+torn);
- float height=pow(texture(blurred,letterUv).a,.53);
- float dx=pow(texture(blurred,letterUv+vec2(texel.x*3.,0.)).a,.53)-
-          pow(texture(blurred,letterUv-vec2(texel.x*3.,0.)).a,.53);
- float dy=pow(texture(blurred,letterUv+vec2(0.,texel.y*3.)).a,.53)-
-          pow(texture(blurred,letterUv-vec2(0.,texel.y*3.)).a,.53);
- // A second, broader relief field rounds the whole stroke of each letter.
- float dome=texture(body,letterUv).a;
- float bodyDx=texture(body,letterUv+vec2(texel.x*6.,0.)).a-
-              texture(body,letterUv-vec2(texel.x*6.,0.)).a;
- float bodyDy=texture(body,letterUv+vec2(0.,texel.y*6.)).a-
-              texture(body,letterUv-vec2(0.,texel.y*6.)).a;
- vec2 fold=vec2(
-   sin(letterUv.y*19.+letterUv.x*7.+time*.23)*.11+
-   sin(letterUv.y*43.-letterUv.x*15.)*.037,
-   sin(letterUv.x*17.-letterUv.y*6.-time*.17)*.085);
- vec3 normal=normalize(vec3(-dx*7.-bodyDx*15.+fold.x,
-                            -dy*7.-bodyDy*15.+fold.y,
-                            .25+height*.13+dome*.16));
- vec3 reflected=reflect(vec3(0.,0.,-1.),normal);
- float horizon=smoothstep(-.64,.48,reflected.y);
- float softBox=pow(max(dot(normal,normalize(vec3(light.x*.35-.5,.72,.7))),0.),9.);
- float sharpBox=pow(max(dot(normal,normalize(vec3(.75,-.04,.65))),0.),39.);
- float longStrip=exp(-pow((reflected.x+light.x*.16-.24)*8.,2.));
- float fineStrip=exp(-pow((reflected.x+light.x*.10+.38)*22.,2.));
- float grain=fract(sin(dot(floor(letterUv*vec2(920.,640.)),
-                     vec2(12.9898,78.233)))*43758.5453)-.5;
- float shoulder=pow(clamp(dome,0.,1.),.72)*.13;
- float value=clamp(.13+horizon*.34+softBox*.29+sharpBox*.34+
-                   longStrip*.32+fineStrip*.24+shoulder+grain*.020,.10,1.);
- vec3 silver=vec3(value*.91,value*.94,value);
- vec3 base=mix(vec3(1.),vec3(.012),glyph);
- vec3 underneath=mix(vec3(.012),silver,glyph);
- vec3 result=mix(base,underneath,reveal);
- result=mix(result,vec3(.08),exp(-abs(dye-.118)*60.)*.12*glyph);
- color=vec4(result,1.);
+ float glyph=texture(mask,letterUv).a;
+ float aspect=texel.y/texel.x;
+ vec4 ink=texture(fluid,uv);
+ vec3 paper=vec3(mix(1.,.012,glyph));
+ if(ink.b<.024){color=vec4(paper,1.);return;}
+ // The ink front frays as it thins. Advected folds carry the fine droplets.
+ vec2 st=uv*vec2(aspect,1.)/radius;
+ vec2 v=ink.rg-128./255.;
+ vec2 p=st-v*.55+vec2(.53,-.31)*time*.36;
+ float broad=noise(p*2.7);
+ vec2 ripple=vec2(broad,noise(p*2.7+12.8));
+ p+=ripple*.47;
+ float density=ink.b+(.39*broad+.117*noise(p*9.7)+.056*noise(p*23.))*smoothstep(.024,.13,ink.b);
+ float edge=clamp(fwidth(density)*.59,.006,.065);
+ float reveal=smoothstep(.17-edge,.17+edge,density);
+ vec3 black=vec3(.009);
+ if(reveal<=0. || glyph<.001){color=vec4(mix(paper,black,reveal),1.);return;}
+
+ // A precomputed inflated surface with ridges that gather at the seam.
+ vec2 loc=letterUv*region.zw+region.xy;
+ vec3 shape=texture(relief,loc).rgb;
+ vec2 n=(shape.rg-128./255.)*2.;
+ float h=shape.b;
+ vec2 coord=loc*vec2(1.,region.z/region.w/aspect);
+ vec2 tangent=vec2(-n.y,n.x)/max(length(n),.35);
+ float gather=1.-smoothstep(.27,.86,h);
+ float seam=bell((h-.22)*16.);
+ vec2 grainUV=coord*58.;
+ float crimp=sin(dot(grainUV,vec2(2.3,3.7))+noise(grainUV*.54)*7.+h*3.);
+ float folds=noise(grainUV*.82)*.7+.35*crimp+noise(grainUV*1.88)*.34;
+ vec2 facets=vec2(noise(grainUV*.22),noise(grainUV*.22+15.));
+ n+=tangent*folds*(.026+.26*gather)+facets*(.117+.105*gather);
+ n+=n*(seam*.17+folds*gather*.12);
+ n+=vec2(.036*sin(15.*coord.y+coord.x*7.+time*.43),.051*sin(coord.x*13.-coord.y*7.-time*.24));
+ vec3 normal=normalize(vec3(n,sqrt(max(.085,1.-dot(n,n)))));
+ vec3 r=reflect(vec3(0.,0.,-1.),normal);
+ // Long softboxes and narrow specular strips in a moving studio environment.
+ vec2 tilt=light*vec2(.46,.34);
+ float u=r.x+.27*r.z-.22*r.y+tilt.x;
+ float y=r.y+.18*r.x+.09*r.z+tilt.y;
+ float sweep=sin(coord.x*9.-time*.76+tilt.x)*.115;
+ float horizon=y+.18*sin(u*3.+time*.2)+sweep;
+ float value=.235+.33*smoothstep(-.24,.18,horizon);
+ value+=.44*bell((horizon-.39)*4.8)+.36*bell((horizon+.58)*5.);
+ value-=.17*bell((horizon+.11)*11.)+.24*bell((u+.55)*6.);
+ value+=.52*bell((u-.29)*6.6)+.27*bell((u+.68)*20.);
+ value+=.32*bell((horizon+.77)*19.)+.22*bell((u-.16)*29.);
+ value+=.075*seam+.04*(hash(floor(letterUv/texel))-.5);
+ float tone=clamp(value,.14,1.);
+ vec3 silver=mix(vec3(.125,.125,.158),vec3(.995,.997,1.),(tone-.14)/.86);
+ silver+=vec3(.0,.008,.035)*bell((tone-.49)*3.6);
+ color=vec4(mix(paper,mix(black,silver,glyph),reveal),1.);
 }`;
   // A projected velocity field gives the ink coherent flow after a fast stroke.
   const DIVERGENCE = `#version 300 es
@@ -98,12 +133,12 @@ uniform sampler2D velocity;
 uniform vec2 cell;
 out vec4 color;
 void main(){
- vec2 l=(texture(velocity,uv-vec2(cell.x,0.)).rg-.5)*2.;
- vec2 r=(texture(velocity,uv+vec2(cell.x,0.)).rg-.5)*2.;
- vec2 b=(texture(velocity,uv-vec2(0.,cell.y)).rg-.5)*2.;
- vec2 t=(texture(velocity,uv+vec2(0.,cell.y)).rg-.5)*2.;
+ vec2 l=(texture(velocity,uv-vec2(cell.x,0.)).rg-128./255.)*2.;
+ vec2 r=(texture(velocity,uv+vec2(cell.x,0.)).rg-128./255.)*2.;
+ vec2 b=(texture(velocity,uv-vec2(0.,cell.y)).rg-128./255.)*2.;
+ vec2 t=(texture(velocity,uv+vec2(0.,cell.y)).rg-128./255.)*2.;
  float divergence=(r.x-l.x+t.y-b.y)*.5;
- color=vec4(clamp(.5+divergence*.45,0.,1.),0.,0.,1.);
+ color=vec4(clamp(128./255.+divergence*.45,0.,1.),0.,0.,1.);
 }`;
   const PRESSURE = `#version 300 es
 precision highp float;
@@ -112,12 +147,12 @@ uniform sampler2D previous,divergence;
 uniform vec2 cell;
 out vec4 color;
 void main(){
- float l=texture(previous,uv-vec2(cell.x,0.)).r-.5;
- float r=texture(previous,uv+vec2(cell.x,0.)).r-.5;
- float b=texture(previous,uv-vec2(0.,cell.y)).r-.5;
- float t=texture(previous,uv+vec2(0.,cell.y)).r-.5;
- float d=texture(divergence,uv).r-.5;
- color=vec4(clamp(.5+(l+r+b+t-d)*.25,0.,1.),0.,0.,1.);
+ float l=texture(previous,uv-vec2(cell.x,0.)).r-128./255.;
+ float r=texture(previous,uv+vec2(cell.x,0.)).r-128./255.;
+ float b=texture(previous,uv-vec2(0.,cell.y)).r-128./255.;
+ float t=texture(previous,uv+vec2(0.,cell.y)).r-128./255.;
+ float d=texture(divergence,uv).r-128./255.;
+ color=vec4(clamp(128./255.+(l+r+b+t-d)*.25,0.,1.),0.,0.,1.);
 }`;
   const PROJECT = `#version 300 es
 precision highp float;
@@ -130,9 +165,9 @@ void main(){
  float r=texture(pressure,uv+vec2(cell.x,0.)).r;
  float b=texture(pressure,uv-vec2(0.,cell.y)).r;
  float t=texture(pressure,uv+vec2(0.,cell.y)).r;
- vec2 v=(texture(velocity,uv).rg-.5)*2.;
+ vec2 v=(texture(velocity,uv).rg-128./255.)*2.;
  v-=vec2(r-l,t-b)*(.5/.45);
- color=vec4(clamp(v,vec2(-.98),vec2(.98))*.5+.5,texture(velocity,uv).b,1.);
+ color=vec4(clamp(v,vec2(-.98),vec2(.98))*.5+128./255.,texture(velocity,uv).b,1.);
 }`;
   function compile(gl,type,source){
     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
@@ -159,51 +194,96 @@ void main(){
     const t=texture(gl,w,h),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Fluid target incomplete');
-    gl.viewport(0,0,w,h);gl.clearColor(.5,.5,0.,1.);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.viewport(0,0,w,h);gl.clearColor(128/255,128/255,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
     return {t,f};
   }
+  // Inflate the exact typeset mask. Solving Poisson's equation inside the
+  // strokes gives continuous curvature even at joins, counters and tight gaps.
+  // Work only within a compact copy of the title, once per layout.
+  function inflate(mask, bounds) {
+    const {width:W, height:H} = mask;
+    const [x0,y0,x1,y1] = bounds || [0,0,1,1];
+    const scale = Math.min(1, 640 / ((x1-x0)*W), 384 / ((y1-y0)*H));
+    const w=Math.ceil((x1-x0)*W*scale)+4, h=Math.ceil((y1-y0)*H*scale)+4;
+    const copy=document.createElement('canvas');
+    copy.width=w; copy.height=h;
+    const c=copy.getContext('2d',{willReadFrequently:true});
+    c.drawImage(mask,2-x0*W*scale,2-y0*H*scale,W*scale,H*scale);
+    const alpha=c.getImageData(0,0,w,h).data;
+    const field=new Float32Array(w*h), inside=new Int32Array(w*h);
+    let n=0;
+    for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+      const i=y*w+x;
+      if(alpha[4*i+3]>110) inside[n++]=i;
+    }
+    // Over-relaxed sweeps. The outside of every glyph is held at zero.
+    for(let pass=0;pass<38;pass++) {
+      for(let j=0;j<n;j++) {
+        const i=inside[j];
+        const mean=(field[i-1]+field[i+1]+field[i-w]+field[i+w]+2)*.25;
+        field[i]+=(mean-field[i])*1.76;
+      }
+    }
+    const pixels=new Uint8Array(w*h*4);
+    let peak=1;
+    for(let j=0;j<n;j++){
+      const i=inside[j];
+      field[i]=Math.sqrt(Math.max(0,field[i]));
+      peak=Math.max(peak,field[i]);
+    }
+    // The smoothed gradient becomes a normal. Preserve the full-resolution
+    // silhouette separately so the metal and the resting text always align.
+    for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+      const i=y*w+x, k=((h-1-y)*w+x)*4;
+      const dx=(field[i-1]-field[i+1])*.25+
+        (field[i-1-w]+field[i-1+w]-field[i+1-w]-field[i+1+w])*.125;
+      const dy=(field[i+w]-field[i-w])*.25+
+        (field[i+w-1]+field[i+w+1]-field[i-w-1]-field[i-w+1])*.125;
+      const s=127/Math.hypot(dx,dy,1);
+      pixels[k]=Math.round(128+s*dx);
+      pixels[k+1]=Math.round(128+s*dy);
+      pixels[k+2]=Math.round(255*field[i]/peak);
+      pixels[k+3]=255;
+    }
+    return {w,h,pixels,region:[(2-x0*W*scale)/w,1-(2+(1-y0)*H*scale)/h,W*scale/w,H*scale/h]};
+  }
+
+
   function create(sourceCanvas){
     if(!sourceCanvas||!('WebGL2RenderingContext' in window))return null;
     const canvas=document.createElement('canvas');canvas.className='hero-ink-layer';
     canvas.setAttribute('aria-hidden','true');sourceCanvas.parentElement.append(canvas);
     const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
     if(!gl){canvas.remove();return null;}
-    let flow,divergenceProgram,pressureProgram,projectProgram,composite,glyph,soft,body;
-    let fields=[],pressureFields=[],divergenceField=null,size=[1,1],ready=false,lost=false,last=null,lastPointer=null,lastMotionAt=0,wasIdle=false;
-    const blurCanvas=document.createElement('canvas'),blurContext=blurCanvas.getContext('2d');
-    const bodyCanvas=document.createElement('canvas'),bodyContext=bodyCanvas.getContext('2d');
+    let flow,divergenceProgram,pressureProgram,projectProgram,composite,glyph,relief,region,lastBounds;
+    let fields=[],pressureFields=[],divergenceField=null,size=[1,1],ready=false,lost=false,last=null,lastPointer=null,wasActive=false,checkFrame=true;
+    let quietSeconds=0, drawnX=0, drawnY=0;
     function initialize(){
-      flow=program(gl,FLOW,['previous','pointer','previousPointer','motion','aspect','delta','inject','time']);
+      flow=program(gl,FLOW,['previous','pointer','previousPointer','motion','aspect','delta','inject','time','radius']);
       divergenceProgram=program(gl,DIVERGENCE,['velocity','cell']);
       pressureProgram=program(gl,PRESSURE,['previous','divergence','cell']);
       projectProgram=program(gl,PROJECT,['velocity','pressure','cell']);
-      composite=program(gl,COMPOSITE,['mask','blurred','body','fluid','texel','offset','light','time']);
-      glyph=texture(gl);soft=texture(gl);body=texture(gl);ready=true;
+      composite=program(gl,COMPOSITE,['mask','relief','fluid','texel','offset','light','time','radius','region']);
+      glyph=texture(gl);relief=texture(gl);ready=true;
     }
-    function resize(maskCanvas){
+    function resize(maskCanvas,bounds){
       if(!ready||lost)return;
-      last=maskCanvas;canvas.width=maskCanvas.width;canvas.height=maskCanvas.height;
-      blurCanvas.width=maskCanvas.width;blurCanvas.height=maskCanvas.height;
-      blurContext.clearRect(0,0,blurCanvas.width,blurCanvas.height);
-      blurContext.filter='blur('+Math.max(6,Math.round(maskCanvas.width/120))+'px)';
-      blurContext.drawImage(maskCanvas,0,0);blurContext.filter='none';
-      // The broad field is half resolution; it is generated only on resize.
-      bodyCanvas.width=Math.max(1,Math.round(maskCanvas.width*.5));
-      bodyCanvas.height=Math.max(1,Math.round(maskCanvas.height*.5));
-      bodyContext.clearRect(0,0,bodyCanvas.width,bodyCanvas.height);
-      bodyContext.filter='blur('+Math.max(9,Math.round(bodyCanvas.width/40))+'px)';
-      bodyContext.drawImage(maskCanvas,0,0,bodyCanvas.width,bodyCanvas.height);
-      bodyContext.filter='none';
+      last=maskCanvas;lastBounds=bounds;checkFrame=true;quietSeconds=0;
+      canvas.width=maskCanvas.width;canvas.height=maskCanvas.height;
+      const surface=inflate(maskCanvas,bounds);
+      region=surface.region;
+      gl.bindTexture(gl.TEXTURE_2D,glyph);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-      for(const [t,source] of [[glyph,maskCanvas],[soft,blurCanvas],[body,bodyCanvas]]){
-        gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
-      }
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maskCanvas);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.bindTexture(gl.TEXTURE_2D,relief);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,surface.w,surface.h,0,gl.RGBA,gl.UNSIGNED_BYTE,surface.pixels);
       for(const field of [...fields,...pressureFields,divergenceField].filter(Boolean)){
         gl.deleteTexture(field.t);gl.deleteFramebuffer(field.f);
       }
-      const w=Math.min(256,Math.max(128,Math.round(maskCanvas.width/5)));
-      const h=Math.min(320,Math.max(96,Math.round(w*maskCanvas.height/maskCanvas.width)));
+      const scale=Math.min(.55,320/Math.max(canvas.width,canvas.height));
+      const w=Math.max(84,Math.round(canvas.width*scale));
+      const h=Math.max(84,Math.round(canvas.height*scale));
       size=[w,h];fields=[target(gl,w,h),target(gl,w,h)];
       pressureFields=[target(gl,w,h),target(gl,w,h)];
       divergenceField=target(gl,w,h);lastPointer=null;
@@ -213,25 +293,40 @@ void main(){
       event.preventDefault();lost=true;canvas.style.visibility='hidden';sourceCanvas.style.visibility='visible';
     });
     canvas.addEventListener('webglcontextrestored',()=>{
-      try{initialize();lost=false;if(last)resize(last);}catch(_){ready=false;}
+      try{initialize();lost=false;if(last)resize(last,lastBounds);}catch(_){ready=false;}
     });
     return {
       resize,
-      render({width,height,x:letterX=0,y:letterY=0,pointerX,pointerY,impulseX,impulseY,energy=0,active=false,time=0,dt=.016}){
+      render({width,height,x:letterX=0,y:letterY=0,pointerX,pointerY,trailX=pointerX,trailY=pointerY,
+              impulseX,impulseY,energy=0,active=false,time=0,dt=.016,sweep=null}){
         if(!ready||lost||!fields.length)return false;
-        const userX=(pointerX+1)*.5,userY=(1-pointerY)*.5;
-        if(active && energy>.025)lastMotionAt=time;
-        const idle=time>3.5 && time-lastMotionAt>3.5;
-        const x=idle?.5+.19*Math.sin(time*.64):userX;
-        const y=idle?.5+.12*Math.sin(time*1.28):userY;
-        const prior=lastPointer && idle===wasIdle?lastPointer:[x,y];lastPointer=[x,y];wasIdle=idle;
-        const moved=Math.hypot((x-prior[0])*width/height,y-prior[1]);
-        const inject=idle?.13:(active&&moved>.0003?Math.min(1.35,.62+energy*.17):0);
+        const x=sweep?sweep.x:(pointerX+1)*.5,y=sweep?1-sweep.y:(1-pointerY)*.5;
+        const mode=sweep?'sweep':active?'pointer':false;
+        const fresh=mode!==wasActive||!lastPointer;
+        const prior=fresh?[x,y]:lastPointer;
+        const aspect=width/height;
+        const dx=(x-prior[0])*aspect,dy=y-prior[1];
+        const moved=Math.hypot(dx,dy);
+        const speed=Math.min(1,moved/(dt*1.05));
+        const radius=Math.min(1,aspect)*(sweep ? .073 : width<701 ? .097 : .074);
+        // A stationary cursor must not add a dot when the idle pass finishes.
+        const paint=active && wasActive!=='sweep' && (fresh || moved>.00015);
+        const inject=sweep ? sweep.strength*Math.min(1,dt*36) : (paint ?
+          Math.min(1.23,.37+speed*.64+Math.min(.14,energy*.08)):0);
+        const gain=Math.min(.74/Math.max(.0001,moved),.82/dt);
+        lastPointer=[x,y]; wasActive=mode;
+        // Once every drop has dissipated and the springs have settled, leave
+        // the last canvas frame on screen until there is something to update.
+        quietSeconds=inject>0 ? 0 : quietSeconds+Math.min(.05,dt);
+        if(!checkFrame && quietSeconds>2.8 &&
+           Math.abs(letterX-drawnX)+Math.abs(letterY-drawnY)<.01)return true;
+        drawnX=letterX; drawnY=letterY;
         gl.bindFramebuffer(gl.FRAMEBUFFER,fields[1].f);gl.viewport(0,0,...size);
         gl.useProgram(flow.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fields[0].t);
         gl.uniform1i(flow.u.previous,0);gl.uniform2f(flow.u.pointer,x,y);
         gl.uniform2f(flow.u.previousPointer,...prior);
-        gl.uniform2f(flow.u.motion,impulseX,-impulseY);
+        gl.uniform2f(flow.u.motion,dx*gain+impulseX*.24,dy*gain-impulseY*.24);
+        gl.uniform1f(flow.u.radius,radius);
         gl.uniform1f(flow.u.aspect,width/height);gl.uniform1f(flow.u.delta,Math.max(.008,Math.min(.05,dt)));
         gl.uniform1f(flow.u.inject,inject);gl.uniform1f(flow.u.time,time);
         gl.drawArrays(gl.TRIANGLES,0,3);fields.reverse();
@@ -244,7 +339,7 @@ void main(){
         gl.drawArrays(gl.TRIANGLES,0,3);
         // Reset pressure each frame; only the dye should retain a long trail.
         gl.bindFramebuffer(gl.FRAMEBUFFER,pressureFields[0].f);
-        gl.clearColor(.5,0.,0.,1.);gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.clearColor(128/255,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
         gl.useProgram(pressureProgram.p);
         gl.uniform2f(pressureProgram.u.cell,...cell);
         gl.activeTexture(gl.TEXTURE1);
@@ -269,14 +364,20 @@ void main(){
         gl.drawArrays(gl.TRIANGLES,0,3);fields.reverse();
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
         gl.useProgram(composite.p);
-        for(const [index,t,name] of [[0,glyph,'mask'],[1,soft,'blurred'],[2,body,'body'],[3,fields[0].t,'fluid']]){
+        for(const [index,t,name] of [[0,glyph,'mask'],[1,relief,'relief'],[2,fields[0].t,'fluid']]){
           gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(composite.u[name],index);
         }
         gl.uniform2f(composite.u.texel,1/canvas.width,1/canvas.height);
         gl.uniform2f(composite.u.offset,letterX/width,letterY/height);
-        gl.uniform2f(composite.u.light,(x-.5)*2.,(y-.5)*2.);
+        gl.uniform4fv(composite.u.region,region);
+        gl.uniform1f(composite.u.radius,radius);
+        gl.uniform2f(composite.u.light,trailX+(sweep?sweep.light:0),-trailY);
         gl.uniform1f(composite.u.time,time);gl.drawArrays(gl.TRIANGLES,0,3);
-        canvas.style.visibility='visible';return gl.getError()===gl.NO_ERROR;
+        if(checkFrame){
+          checkFrame=false;
+          if(gl.getError()!==gl.NO_ERROR){ready=false;canvas.style.visibility='hidden';return false;}
+        }
+        canvas.style.visibility='visible';return true;
       }
     };
   }

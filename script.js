@@ -104,6 +104,7 @@
     cleanGpuActive: false,
     inkBlobs: [],
     inkWasIdle: false,
+    bounds:null, mark:null, lastGesture:null,
     lastInkAt: 0,
     lastInkPoint: null,
     sceneX: 0,
@@ -265,7 +266,11 @@
     const updatePointer=(e)=>{
       const x=e.clientX,y=e.clientY,now=performance.now();
       const seconds=Math.max(.004,Math.min(.05,(now-pointer.lastT)/1000||.0167));
-      const dx=x-pointer.x,dy=y-pointer.y;
+      const first=!pointer.active || !pointer.overCanvas || e.type==='pointerdown';
+      const dx=first?0:x-pointer.x,dy=first?0:y-pointer.y;
+      if(first){pointer.nvx=0;pointer.nvy=0;}
+      if(!first && !dx && !dy)return;
+      state.lastGesture=now;
       pointer.vx=dx;
       pointer.vy=dy;
       pointer.speed=Math.min(1,Math.hypot(dx,dy)/28);
@@ -286,7 +291,7 @@
       pointer.ny=state.h?(y/state.h)*2-1:0;
       pointer.active=true;
       pointer.overCanvas=x>=0&&y>=0&&x<=state.w&&y<=state.h
-        && !e.target?.closest?.('.site-header,.mobile-drawer');
+        && !e.target?.closest?.('.site-header,.mobile-drawer,.book-feature,.substack-pill');
     };
     // Listen to pointermove unconditionally; raw updates are an additional
     // high-frequency input when the browser provides them, never the only one.
@@ -296,23 +301,25 @@
     addEventListener('pointerdown',e=>{pointer.down=true;updatePointer(e);},{passive:true});
     for(const name of ['pointerup','pointercancel'])
       addEventListener(name,()=>{pointer.down=false;},{passive:true});
-    addEventListener('blur',()=>{pointer.active=false;pointer.down=false;pointer.overCanvas=false;});
-    canvas.addEventListener('pointerenter',e=>{pointer.overCanvas=true;updatePointer(e);},{passive:true});
+    const resetPointer=()=>{pointer.active=false;pointer.down=false;pointer.overCanvas=false;};
+    addEventListener('blur',resetPointer);
+    document.documentElement.addEventListener('pointerleave',resetPointer,{passive:true});
     canvas.addEventListener('pointerleave',()=>{pointer.overCanvas=false;},{passive:true});
   }
 
   function resize() {
     state.w = Math.max(320, canvas.parentElement.clientWidth || innerWidth);
     state.h = Math.max(320, canvas.parentElement.clientHeight || innerHeight);
-    state.mobile = state.w <= 700 || (coarsePointer && state.h <= 700);
+    state.mobile = state.w <= 700 && state.h >= state.w;
+    const compact = state.mobile || (coarsePointer && state.h <= 700);
 
     // iOS Safari is much more sensitive to transient GPU memory pressure.
     // Keep the same visual composition, but start from a lower pixel ceiling.
-    const baseBudget = state.mobile
+    const baseBudget = compact
       ? (isIOS ? 1_220_000 : 1_700_000)
       : (isSafari ? 3_050_000 : 3_600_000);
     const pixelBudget=baseBudget*state.qualityScale;
-    const baseCap=state.mobile
+    const baseCap=compact
       ? (isIOS ? 1.32 : 1.5)
       : (isSafari ? 1.58 : 1.75);
     let dpr = Math.min(devicePixelRatio || 1, baseCap*Math.sqrt(state.qualityScale));
@@ -341,7 +348,7 @@
       state.entry.settled=reduceMotion||staticHero;
     }
     buildMask();
-    inkRenderer?.resize(maskCanvas);
+    inkRenderer?.resize(maskCanvas,state.bounds);
     gpuRenderer?.resize(state.w,state.h,state.dpr,maskCanvas,state.qualityScale,isIOS);
     // Put the WebGL plane above the viewport before first paint so there is
     // no flash of the final wordmark followed by a belated fall.
@@ -364,17 +371,22 @@
     // while the broad glyph strokes retain large windows into the moving worlds.
     if(HERO_TRY>=9){
       const targetW = state.w * (state.mobile ? .90 : .56) / horizontal;
-      const maxSize = Math.min(
-        state.w * .60,
-        state.h * (state.mobile ? .35 : .55)
-      );
+      const navBottom = menuToggle?.getBoundingClientRect().bottom || 58;
+      const maxSize = state.mobile ? (state.h*.46-navBottom-54)/1.77 : state.h*.32;
       const size = fitTrackedFont(g,'JONES',family,weight,targetW,maxSize);
       const tracking = size * (state.mobile ? .040 : .045);
-      const left = state.w * (state.mobile ? .045 : .045);
-      const centerY = state.h * (state.mobile ? .19 : .51);
+      const left = state.w * .045;
+      const centerY = state.mobile
+        ? Math.max(state.h*.19, navBottom+14+size*.9)
+        : state.h*.51;
       const lineGap = Math.min(size * .82, state.h * (state.mobile ? .22 : .30));
       const yTop = centerY - lineGap * .5;
       const yBottom = centerY + lineGap * .5;
+      g.font=`${weight} ${size}px ${family}`;
+      const markWidth=measureTrackedText(g,'JONES',tracking)*horizontal;
+      state.mark={left,width:markWidth,centerY,lineGap};
+      state.bounds=[Math.max(0,(left-size*.08)/state.w),Math.max(0,(yTop-size*.63)/state.h),
+                    Math.min(1,(left+markWidth+size*.08)/state.w),Math.min(1,(yBottom+size*.63)/state.h)];
       // Lets the Substack button sit just under the name at any screen size.
       const heroBox = document.querySelector('.hero');
       if(heroBox){ heroBox.style.setProperty('--mark-left', left + 'px'); heroBox.style.setProperty('--mark-bottom', (yBottom + size * .46) + 'px'); }
@@ -578,11 +590,12 @@
     }
     // Hardware-aware redraw budget: pointer coordinates are still sampled at
     // full frequency; expensive material and alpha masks are not.
-    const targetFps=HERO_TRY>=9?(state.mobile?40:60):(state.mobile?30:50);
+    const targetFps=state.mobile || coarsePointer ? 30 : HERO_TRY>=9 ? 60 : 50;
     state.targetFps=targetFps;
     const interval = 1000 / targetFps;
-    if (now - state.lastDraw < interval) return;
-    state.lastDraw = now;
+    const sinceDraw=now-state.lastDraw;
+    if(sinceDraw<interval-.85)return;
+    state.lastDraw=now-Math.max(0,Math.min(interval-.01,sinceDraw-interval));
 
     const elapsed = Math.max(0.001, (now - state.last) / 1000);
     // Fluid simulation clamps to 50ms for numerical stability; the visual
@@ -605,7 +618,7 @@
     updateLetterHover();
     updateEntry(now,Math.min(.05,elapsed));
     if (!SHOW_MATERIALS) {
-      drawCleanWordmark(dt);
+      drawCleanWordmark(dt,now);
       window.__KBJ_DIAGNOSTICS = {
         renderer:state.cleanGpuActive ? 'WebGL2 fluid ink reveal' : 'Canvas 2D ink reveal',heroTry:HERO_TRY,
         materialsEnabled:false,parallax:[+state.cleanX.toFixed(2),+state.cleanY.toFixed(2)],
@@ -731,18 +744,36 @@
     ];
   }
 
-  function drawCleanWordmark(dt) {
+  // A brief, interruptible pass over the type shows touch users the interaction.
+  // Keep the white field still between passes and let input take over immediately.
+  function guidedSweep(now) {
+    if(reduceMotion || !state.mark || pointer.down || mobileDrawer?.classList.contains('is-open'))return null;
+    const age=(now-(state.lastGesture??state.start))*.001;
+    const delay=state.lastGesture===null ? .55 : 9;
+    if(age<delay)return null;
+    const t=((age-delay)%12)/1.56;
+    if(t>1)return null;
+    const {left,width,centerY,lineGap}=state.mark;
+    const arc=t*t*(3-2*t);
+    const x=(left+width*(.055+.82*arc))/state.w;
+    const y=(centerY+lineGap*(-.45+.95*arc+.24*Math.sin(arc*7.2-1.5)))/state.h;
+    const envelope=Math.min(1,t*7,(1-t)*7);
+    return {x,y,strength:envelope*.52,light:(arc-.5)*envelope};
+  }
+
+  function drawCleanWordmark(dt,now) {
     const activeInput = !reduceMotion && pointer.active && pointer.overCanvas
       && (!coarsePointer || pointer.down);
     const nx = activeInput ? Math.max(-1,Math.min(1,pointer.nx)) : 0;
     const ny = activeInput ? Math.max(-1,Math.min(1,pointer.ny)) : 0;
-    if(portrait) portrait.style.transform=`translate3d(${(-nx*(state.mobile?5:18)).toFixed(2)}px,${(-ny*(state.mobile?4:12)).toFixed(2)}px,0)`;
+    const sweep=guidedSweep(now);
     // The surface moves within its viewport; never translate the viewport
     // itself and expose empty gutters along its edges.
     [state.sceneX,state.sceneVX] = springAxis(state.sceneX,state.sceneVX,
       -nx*Math.min(state.mobile?10:18,state.w*.018),dt,8);
     [state.sceneY,state.sceneVY] = springAxis(state.sceneY,state.sceneVY,
       -ny*Math.min(state.mobile?7:12,state.h*.015),dt,8);
+    if(portrait)portrait.style.transform=`translate3d(${state.sceneX.toFixed(2)}px,${state.sceneY.toFixed(2)}px,0)`;
     hero.style.transform='none';
     const targetX = nx * Math.min(state.mobile?5:12,state.w*.012);
     const targetY = ny * Math.min(state.mobile?4:8,state.h*.010);
@@ -762,7 +793,7 @@
       trailX:state.cleanTrailX,trailY:state.cleanTrailY,
       impulseX:state.cleanWarpX,impulseY:state.cleanWarpY,
       time:(performance.now()-state.start)/1000,energy:activeInput?pointer.speedN:0,
-      active:activeInput,dt
+      active:activeInput,dt,sweep
     });
     if (state.cleanGpuActive) {
       canvas.style.visibility = 'hidden';
@@ -772,18 +803,18 @@
     ctx.setTransform(state.dpr,0,0,state.dpr,0,0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    drawSurfaceFallback(ctx,state.w,state.h,activeInput);
+    drawSurfaceFallback(ctx,state.w,state.h,activeInput,sweep);
   }
 
-  function drawSurfaceFallback(g,w,h,active) {
+  function drawSurfaceFallback(g,w,h,active,sweep) {
     const now=performance.now();
     g.fillStyle='#fff';g.fillRect(0,0,w,h);
     g.drawImage(maskCanvas,state.cleanX,state.cleanY,w,h);
-    const idle=!reduceMotion && now-pointer.lastT>3500;
+    const idle=!!sweep;
     const seconds=(now-state.start)/1000;
-    const inkX=idle?w*(.5+.08*Math.sin(seconds*.64)):pointer.x;
-    const inkY=idle?h*(.5+.05*Math.sin(seconds*1.28)):pointer.y;
-    if(idle!==state.inkWasIdle){state.lastInkPoint=null;state.inkWasIdle=idle;}
+    const inkX=idle?w*sweep.x:pointer.x;
+    const inkY=idle?h*sweep.y:pointer.y;
+    if((!idle&&!active)||idle!==state.inkWasIdle){state.lastInkPoint=null;state.inkWasIdle=idle;}
     const moved=!state.lastInkPoint || Math.hypot(inkX-state.lastInkPoint.x,inkY-state.lastInkPoint.y)>5;
     if((active||idle) && now-state.lastInkAt>25 && moved){
       const old=state.lastInkPoint||{x:inkX,y:inkY};
@@ -792,23 +823,23 @@
       for(let i=1;i<=steps;i++){
         const fraction=i/steps;
         state.inkBlobs.push({x:old.x+(inkX-old.x)*fraction,
-          y:old.y+(inkY-old.y)*fraction,at:now,r:Math.max(idle?12:25,Math.min(w,h)*(idle?.018:.052)),phase:seconds*2+i});
+          y:old.y+(inkY-old.y)*fraction,at:now,r:Math.max(24,Math.min(w,h)*(idle?.073:.09)),phase:seconds*2+i});
       }
       state.lastInkAt=now;state.lastInkPoint={x:inkX,y:inkY};
     }
-    state.inkBlobs=state.inkBlobs.filter(b=>now-b.at<3800).slice(-100);
+    state.inkBlobs=state.inkBlobs.filter(b=>now-b.at<1900).slice(-100);
     if(!state.inkBlobs.length)return;
     const area=sceneBCtx,metal=sceneACtx;
     area.clearRect(0,0,w,h);
     for(const blob of state.inkBlobs){
-      const life=1-(now-blob.at)/3800;
+      const life=1-(now-blob.at)/1900;
       area.fillStyle='#000';
       area.beginPath();area.ellipse(blob.x,blob.y,blob.r*(.65+life*.35),blob.r*(.54+life*.3),blob.phase*.37,0,Math.PI*2);area.fill();
       area.beginPath();area.ellipse(blob.x+blob.r*.38*Math.sin(blob.phase),blob.y+blob.r*.28*Math.cos(blob.phase),blob.r*(.3+life*.18),blob.r*(.21+life*.13),-blob.phase*.52,0,Math.PI*2);area.fill();
     }
     g.drawImage(sceneB,0,0,w,h);
     metal.clearRect(0,0,w,h);
-    metal.drawImage(maskCanvas,0,0,w,h);
+    metal.drawImage(maskCanvas,state.cleanX,state.cleanY,w,h);
     metal.globalCompositeOperation='source-in';
     const shine=metal.createLinearGradient(0,h*.24,w*.5,h*.8);
     shine.addColorStop(0,'#363942');shine.addColorStop(.26,'#c4cad5');
