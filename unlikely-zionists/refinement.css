@@ -76,3 +76,10 @@
 .story-list-link a{display:inline-block;padding:12px 18px;text-decoration:underline;text-underline-offset:5px}
 .story-list-link a:hover{translate:0 -3px}
 .menu-overlay.is-open .menu-items a:nth-child(5){transition-delay:.36s}
+
+/* Share your story: invitation sits under the heading, narrower and taller */
+.submit .submit-intro{grid-template-columns:1fr;align-items:start;gap:26px;min-height:0;padding-top:clamp(40px,6vw,80px)}
+.story-invitation{max-width:430px}
+.story-invitation .invitation-copy{color:var(--ink);font-size:clamp(17px,1.5vw,19px);line-height:1.8}
+.invitation-zionist{color:var(--ruby);font-weight:700}
+@media(max-width:700px){.submit .submit-intro{position:relative;z-index:2;background:#a7f3ef;margin:24px -18px 0;padding:28px 18px 26px}}

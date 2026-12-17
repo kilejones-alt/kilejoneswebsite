@@ -38,17 +38,16 @@
 .speaker-links a:hover{text-decoration:none;background:#7c002f}
 .speaker-links a+a{background:transparent;color:var(--ruby);box-shadow:inset 0 0 0 1.5px var(--ruby)}
 .speaker-links a+a:hover{background:var(--glacier)}
-.speaker-appearances{background:#eefcfb;box-shadow:0 0 0 100vmax #eefcfb;clip-path:inset(0 -100vmax);margin-top:clamp(30px,5vw,60px);padding:clamp(60px,8vw,100px) 0}
-.appearances-inner{max-width:820px}
-.speaker-appearances h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:clamp(46px,5vw,70px);line-height:1;color:var(--ruby);margin:0 0 8px}
 .appearance-group{font:700 13px 'DM Sans',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ruby);margin:40px 0 6px}
 .appearance-list{list-style:none;padding:0;margin:0}
-.appearance-list a{display:block;padding:12px 0;color:var(--ink)}
+.appearance-list a{display:block;padding:8px 0 8px 22px;color:var(--ink);position:relative}
+.appearance-list a::before{content:'';position:absolute;left:0;top:20px;width:8px;height:8px;background:var(--glacier);outline:1px solid var(--ruby)}
 .appearance-list a:hover{text-decoration:none}
-.appearance-list a:hover .appearance-title{color:var(--ruby)}
-.appearance-title{display:block;font-family:'Fraunces',Georgia,serif;font-size:clamp(18px,1.8vw,21px);line-height:1.35;transition:color .2s}
-.appearance-meta{display:block;margin-top:4px;font-size:14px;color:rgba(23,29,33,.68)}
-.sheet-download{margin:44px 0 0}
+.appearance-list a:hover .appearance-title{text-decoration:underline}
+.appearance-title{display:block;font-weight:700;color:var(--ruby);font-size:clamp(15px,1.4vw,17px);line-height:1.45}
+.appearance-meta{display:block;margin-top:2px;font-size:14px;color:rgba(23,29,33,.7)}
+.sheet-download{margin:26px 0 clamp(56px,7vw,96px)}
 .sheet-download a{display:inline-block;background:var(--ruby);color:#fff;padding:15px 26px;font-weight:700;font-size:14px;letter-spacing:.04em}
 .sheet-download a:hover{text-decoration:none;background:#7c002f}
 @media(max-width:700px){.speaker-links{grid-template-columns:1fr}.speaker-links a{width:100%}}
+@media(min-width:701px){.speaker>img{position:sticky;top:100px}}
