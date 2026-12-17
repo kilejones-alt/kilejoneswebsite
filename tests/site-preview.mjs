@@ -56,7 +56,7 @@ try{
 
     const clean=await page.evaluate(()=>({
       renderer:window.__KBJ_DIAGNOSTICS?.renderer,
-      trail:window.__KBJ_DIAGNOSTICS?.trail,
+      parallax:window.__KBJ_DIAGNOSTICS?.parallax,
       materialsEnabled:window.__KBJ_DIAGNOSTICS?.materialsEnabled,
       nativeFilmLoaded:!!document.querySelector('#hero-video')?.getAttribute('src'),
       plateCount:document.querySelectorAll('.hero-art-plate,.hero-gpu-layer').length
@@ -64,8 +64,8 @@ try{
     if(!['Canvas 2D ink reveal','WebGL2 fluid ink reveal'].includes(clean.renderer) || clean.materialsEnabled!==false
       || clean.nativeFilmLoaded || clean.plateCount)
       throw new Error('Artwork is still active on the clean homepage: '+JSON.stringify(clean));
-    if(clean.renderer==='WebGL2 fluid ink reveal' && !Array.isArray(clean.trail))
-      throw new Error('Ink renderer must expose its delayed pointer state');
+    if(clean.renderer==='WebGL2 fluid ink reveal' && !Array.isArray(clean.parallax))
+      throw new Error('Ink renderer must expose its pointer response');
     if(!spec.mobile){
       const corner={x:spec.width-260,y:spec.height-230,width:190,height:160};
       const before=await page.screenshot({clip:corner});
