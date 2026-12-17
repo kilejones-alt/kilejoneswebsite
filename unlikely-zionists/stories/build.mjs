@@ -48,7 +48,7 @@ const head = ({ title, description, canonical, image }) => `
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../story.css">
+  <link rel="stylesheet" href="../story.css?v=20261217b">
 `;
 for (const profile of profiles) {
   const directory = path.join(here, profile.key);
@@ -109,7 +109,7 @@ const indexHtml = `<!doctype html><html lang="en"><head>
   <meta property="og:type" content="website"><meta property="og:site_name" content="The Unlikely Zionists"><meta property="og:title" content="Stories — The Unlikely Zionists"><meta property="og:description" content="Firsthand stories of people whose views of Israel changed."><meta property="og:url" content="${canonicalRoot}"><meta property="og:image" content="https://kilejones.com/unlikely-zionists/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Stories — The Unlikely Zionists"><meta name="twitter:description" content="Firsthand stories of people whose views of Israel changed."><meta name="twitter:image" content="https://kilejones.com/unlikely-zionists/social-preview.png">
   <link rel="icon" type="image/png" sizes="128x128" href="../favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="story.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="story.css?v=20261217b">
 </head><body><header class="site-header"><a class="site-name" href="../">THE UNLIKELY ZIONISTS</a><nav aria-label="Page navigation"><a href="../">Home</a><a href="../speakers/">Speakers</a><a href="../group/">Group</a></nav></header>
 <main class="stories-index"><p class="eyebrow">THE UNLIKELY ZIONISTS</p><h1>Stories</h1><div class="story-list">${cards}</div></main>
 <footer><a href="../">The Unlikely Zionists</a><a href="../#submit">Share your story</a></footer></body></html>`;

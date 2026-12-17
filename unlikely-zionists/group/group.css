@@ -22,3 +22,5 @@ main{min-height:calc(100svh - 165px);display:grid;align-items:center;padding:75p
 .group-availability{margin:0 0 32px;padding:0 0 22px;border-bottom:1px solid rgba(158,0,60,.24)}
 .group-availability strong{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ruby);margin-bottom:10px}
 .group-availability p{font-size:13px;line-height:1.7;color:var(--ink);margin:0}
+h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;color:#9e003c;letter-spacing:-.02em;line-height:.95;font-size:clamp(56px,7vw,96px)}
+@media(max-width:700px){h1{font-size:56px;max-width:none}}
