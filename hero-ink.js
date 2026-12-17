@@ -56,6 +56,7 @@ in vec2 uv;
 uniform sampler2D mask,relief,fluid;
 uniform vec2 texel,offset,light;
 uniform vec4 region;
+uniform vec3 photoAxis;
 uniform float time,radius;
 out vec4 color;
 float hash(vec2 p) {
@@ -75,8 +76,13 @@ void main(){
  float glyph=texture(mask,letterUv).a;
  float aspect=texel.y/texel.x;
  vec4 ink=texture(fluid,uv);
- vec3 paper=vec3(mix(1.,.012,glyph));
- if(ink.b<.024){color=vec4(paper,1.);return;}
+ // The canvas sits above the moving photograph. Premultiplied alpha
+ // lets the unpainted image show through at its original resolution.
+ float depth=dot(vec3(uv.x,1.-uv.y,1.),photoAxis);
+ float photo=smoothstep(0.,1.,depth);
+ float sheet=1.-smoothstep(0.,.04,depth);
+ vec4 paper=mix(vec4(sheet),vec4(vec3(.012),1.),glyph*(1.-.26*photo));
+ if(ink.b<.024){color=paper;return;}
  // The ink front frays as it thins. Advected folds carry the fine droplets.
  vec2 st=uv*vec2(aspect,1.)/radius;
  vec2 v=ink.rg-128./255.;
@@ -87,8 +93,22 @@ void main(){
  float density=ink.b+(.39*broad+.117*noise(p*9.7)+.056*noise(p*23.))*smoothstep(.024,.13,ink.b);
  float edge=clamp(fwidth(density)*.59,.006,.065);
  float reveal=smoothstep(.17-edge,.17+edge,density);
- vec3 black=vec3(.009);
- if(reveal<=0. || glyph<.001){color=vec4(mix(paper,black,reveal),1.);return;}
+ if(reveal<=0.){color=paper;return;}
+ vec4 wash=vec4(vec3(.009),1.);
+ if(photo>0.){
+   // Reflect a narrow band of light in the advancing meniscus. Keep
+   // detail visible through the dark wash on both skin and clothing.
+   float rim=bell((density-.235)*17.);
+   float fold=ink.b+.28*broad+.19*v.x-.12*v.y;
+   float horizon=fold+.09*sin(st.y*2.8-time*.9)+.03*light.x;
+   float refraction=bell((horizon-.52)*10.);
+   float strip=bell((horizon-.66)*34.);
+   float sheen=.048+.88*rim+.62*refraction+.57*strip+.20*bell((horizon-.92)*8.);
+   float opacity=.55+.32*rim+.12*refraction;
+   vec3 tint=vec3(.94,.96,1.)*min(sheen,1.);
+   wash=mix(wash,vec4(tint*opacity,opacity),photo);
+ }
+ if(glyph<.001){color=mix(paper,wash,reveal);return;}
 
  // A precomputed inflated surface with ridges that gather at the seam.
  vec2 loc=letterUv*region.zw+region.xy;
@@ -123,7 +143,7 @@ void main(){
  float tone=clamp(value,.14,1.);
  vec3 silver=mix(vec3(.125,.125,.158),vec3(.995,.997,1.),(tone-.14)/.86);
  silver+=vec3(.0,.008,.035)*bell((tone-.49)*3.6);
- color=vec4(mix(paper,mix(black,silver,glyph),reveal),1.);
+ color=mix(paper,mix(wash,vec4(silver,1.),glyph),reveal);
 }`;
   // A projected velocity field gives the ink coherent flow after a fast stroke.
   const DIVERGENCE = `#version 300 es
@@ -253,7 +273,7 @@ void main(){
     if(!sourceCanvas||!('WebGL2RenderingContext' in window))return null;
     const canvas=document.createElement('canvas');canvas.className='hero-ink-layer';
     canvas.setAttribute('aria-hidden','true');sourceCanvas.parentElement.append(canvas);
-    const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
+    const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});
     if(!gl){canvas.remove();return null;}
     let flow,divergenceProgram,pressureProgram,projectProgram,composite,glyph,relief,region,lastBounds;
     let fields=[],pressureFields=[],divergenceField=null,size=[1,1],ready=false,lost=false,last=null,lastPointer=null,wasActive=false,checkFrame=true;
@@ -263,7 +283,7 @@ void main(){
       divergenceProgram=program(gl,DIVERGENCE,['velocity','cell']);
       pressureProgram=program(gl,PRESSURE,['previous','divergence','cell']);
       projectProgram=program(gl,PROJECT,['velocity','pressure','cell']);
-      composite=program(gl,COMPOSITE,['mask','relief','fluid','texel','offset','light','time','radius','region']);
+      composite=program(gl,COMPOSITE,['mask','relief','fluid','texel','offset','light','time','radius','region','photoAxis']);
       glyph=texture(gl);relief=texture(gl);ready=true;
     }
     function resize(maskCanvas,bounds){
@@ -298,19 +318,19 @@ void main(){
     return {
       resize,
       render({width,height,x:letterX=0,y:letterY=0,pointerX,pointerY,trailX=pointerX,trailY=pointerY,
-              impulseX,impulseY,energy=0,active=false,time=0,dt=.016,sweep=null}){
+              impulseX,impulseY,energy=0,active=false,time=0,dt=.016,sweep=null,photoAxis=[0,0,0],strokeStart=null}){
         if(!ready||lost||!fields.length)return false;
         const x=sweep?sweep.x:(pointerX+1)*.5,y=sweep?1-sweep.y:(1-pointerY)*.5;
         const mode=sweep?'sweep':active?'pointer':false;
         const fresh=mode!==wasActive||!lastPointer;
-        const prior=fresh?[x,y]:lastPointer;
+        const prior=strokeStart || (fresh ? [x,y] : lastPointer);
         const aspect=width/height;
         const dx=(x-prior[0])*aspect,dy=y-prior[1];
         const moved=Math.hypot(dx,dy);
         const speed=Math.min(1,moved/(dt*1.05));
         const radius=Math.min(1,aspect)*(sweep ? .073 : width<701 ? .097 : .074);
         // A stationary cursor must not add a dot when the idle pass finishes.
-        const paint=active && wasActive!=='sweep' && (fresh || moved>.00015);
+        const paint=active && (strokeStart || (wasActive!=='sweep' && (fresh || moved>.00015)));
         const inject=sweep ? sweep.strength*Math.min(1,dt*36) : (paint ?
           Math.min(1.23,.37+speed*.64+Math.min(.14,energy*.08)):0);
         const gain=Math.min(.74/Math.max(.0001,moved),.82/dt);
@@ -370,6 +390,7 @@ void main(){
         gl.uniform2f(composite.u.texel,1/canvas.width,1/canvas.height);
         gl.uniform2f(composite.u.offset,letterX/width,letterY/height);
         gl.uniform4fv(composite.u.region,region);
+        gl.uniform3fv(composite.u.photoAxis,photoAxis);
         gl.uniform1f(composite.u.radius,radius);
         gl.uniform2f(composite.u.light,trailX+(sweep?sweep.light:0),-trailY);
         gl.uniform1f(composite.u.time,time);gl.drawArrays(gl.TRIANGLES,0,3);

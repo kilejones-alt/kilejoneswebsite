@@ -6,7 +6,7 @@
   const hero = canvas.parentElement;
   const portrait = hero.querySelector('.home-portrait');
 
-  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+  const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
   const menuToggle = document.querySelector('#menu-toggle');
@@ -104,7 +104,7 @@
     cleanGpuActive: false,
     inkBlobs: [],
     inkWasIdle: false,
-    bounds:null, mark:null, lastGesture:null,
+    bounds:null, mark:null, lastGesture:null, photoStart:0, photoFade:0,
     lastInkAt: 0,
     lastInkPoint: null,
     sceneX: 0,
@@ -134,6 +134,7 @@
     active: false,
     down: false,
     overCanvas: false,
+    strokeStart: null,
     glyphHover: false,
     nvx: 0,
     nvy: 0,
@@ -298,19 +299,38 @@
     addEventListener('pointermove',updatePointer,{passive:true});
     if('onpointerrawupdate' in window)
       addEventListener('pointerrawupdate',updatePointer,{passive:true});
-    addEventListener('pointerdown',e=>{pointer.down=true;updatePointer(e);},{passive:true});
+    addEventListener('pointerdown',e=>{
+      pointer.down=true;
+      updatePointer(e);
+      // Keep the first point even if a fast swipe crosses several pixels
+      // between animation frames. Let the browser own taps on real links.
+      if(e.pointerType==='touch' && pointer.overCanvas && !reduceMotion){
+        pointer.strokeStart=[e.clientX/state.w,1-e.clientY/state.h];
+        if(hero.hasPointerCapture?.(e.pointerId)===false && e.isTrusted)
+          hero.setPointerCapture(e.pointerId);
+      }
+    },{passive:true});
     for(const name of ['pointerup','pointercancel'])
-      addEventListener(name,()=>{pointer.down=false;},{passive:true});
+      addEventListener(name,()=>{
+        pointer.down=false;
+        if(name==='pointercancel')pointer.strokeStart=null;
+      },{passive:true});
     const resetPointer=()=>{pointer.active=false;pointer.down=false;pointer.overCanvas=false;};
     addEventListener('blur',resetPointer);
     document.documentElement.addEventListener('pointerleave',resetPointer,{passive:true});
-    canvas.addEventListener('pointerleave',()=>{pointer.overCanvas=false;},{passive:true});
+    hero.addEventListener('pointerleave',()=>{pointer.overCanvas=false;},{passive:true});
   }
 
   function resize() {
     state.w = Math.max(320, canvas.parentElement.clientWidth || innerWidth);
     state.h = Math.max(320, canvas.parentElement.clientHeight || innerHeight);
     state.mobile = state.w <= 700 && state.h >= state.w;
+    // Cache the portrait's untransformed bounds. Follow its CSS fade along
+    // the vertical axis on phones and the horizontal axis in wider layouts.
+    if(portrait){
+      state.photoStart=state.mobile ? portrait.offsetTop : portrait.offsetLeft;
+      state.photoFade=state.mobile ? portrait.offsetHeight*.38 : portrait.offsetWidth*.42;
+    }
     const compact = state.mobile || (coarsePointer && state.h <= 700);
 
     // iOS Safari is much more sensitive to transient GPU memory pressure.
@@ -762,11 +782,13 @@
   }
 
   function drawCleanWordmark(dt,now) {
-    const activeInput = !reduceMotion && pointer.active && pointer.overCanvas
-      && (!coarsePointer || pointer.down);
+    const strokeStart=pointer.strokeStart;
+    pointer.strokeStart=null;
+    const activeInput = !reduceMotion && (!!strokeStart ||
+      (pointer.active && pointer.overCanvas && (!coarsePointer || pointer.down)));
     const nx = activeInput ? Math.max(-1,Math.min(1,pointer.nx)) : 0;
     const ny = activeInput ? Math.max(-1,Math.min(1,pointer.ny)) : 0;
-    const sweep=guidedSweep(now);
+    const sweep=strokeStart ? null : guidedSweep(now);
     // The surface moves within its viewport; never translate the viewport
     // itself and expose empty gutters along its edges.
     [state.sceneX,state.sceneVX] = springAxis(state.sceneX,state.sceneVX,
@@ -787,7 +809,12 @@
     const anchorY = ny;
     [state.cleanTrailX,state.cleanTrailVX] = springAxis(state.cleanTrailX,state.cleanTrailVX,anchorX,dt,9);
     [state.cleanTrailY,state.cleanTrailVY] = springAxis(state.cleanTrailY,state.cleanTrailVY,anchorY,dt,9);
+    const photoEdge=state.photoStart+(state.mobile ? state.sceneY : state.sceneX);
+    const fade=state.photoFade;
+    const photoAxis=fade ? [state.mobile ? 0 : state.w/fade,
+      state.mobile ? state.h/fade : 0,-photoEdge/fade] : [0,0,0];
     state.cleanGpuActive = !!inkRenderer?.render({
+      photoAxis,strokeStart,
       width:state.w,height:state.h,x:state.cleanX,y:state.cleanY,
       pointerX:nx,pointerY:ny,
       trailX:state.cleanTrailX,trailY:state.cleanTrailY,
@@ -803,20 +830,21 @@
     ctx.setTransform(state.dpr,0,0,state.dpr,0,0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    drawSurfaceFallback(ctx,state.w,state.h,activeInput,sweep);
+    drawSurfaceFallback(ctx,state.w,state.h,activeInput,sweep,photoEdge,strokeStart);
   }
 
-  function drawSurfaceFallback(g,w,h,active,sweep) {
+  function drawSurfaceFallback(g,w,h,active,sweep,photoEdge,strokeStart) {
     const now=performance.now();
-    g.fillStyle='#fff';g.fillRect(0,0,w,h);
+    g.clearRect(0,0,w,h);
     g.drawImage(maskCanvas,state.cleanX,state.cleanY,w,h);
     const idle=!!sweep;
     const seconds=(now-state.start)/1000;
     const inkX=idle?w*sweep.x:pointer.x;
     const inkY=idle?h*sweep.y:pointer.y;
     if((!idle&&!active)||idle!==state.inkWasIdle){state.lastInkPoint=null;state.inkWasIdle=idle;}
+    if(strokeStart)state.lastInkPoint={x:strokeStart[0]*w,y:(1-strokeStart[1])*h};
     const moved=!state.lastInkPoint || Math.hypot(inkX-state.lastInkPoint.x,inkY-state.lastInkPoint.y)>5;
-    if((active||idle) && now-state.lastInkAt>25 && moved){
+    if(strokeStart || ((active||idle) && now-state.lastInkAt>25 && moved)){
       const old=state.lastInkPoint||{x:inkX,y:inkY};
       const distance=Math.hypot(inkX-old.x,inkY-old.y);
       const steps=Math.min(32,Math.max(1,Math.ceil(distance/34)));
@@ -837,7 +865,21 @@
       area.beginPath();area.ellipse(blob.x,blob.y,blob.r*(.65+life*.35),blob.r*(.54+life*.3),blob.phase*.37,0,Math.PI*2);area.fill();
       area.beginPath();area.ellipse(blob.x+blob.r*.38*Math.sin(blob.phase),blob.y+blob.r*.28*Math.cos(blob.phase),blob.r*(.3+life*.18),blob.r*(.21+life*.13),-blob.phase*.52,0,Math.PI*2);area.fill();
     }
+    if(state.photoFade){
+      const end=photoEdge+state.photoFade;
+      const wash=state.mobile ? area.createLinearGradient(0,photoEdge,0,end)
+        : area.createLinearGradient(photoEdge,0,end,0);
+      wash.addColorStop(0,'#000');
+      wash.addColorStop(1,'rgba(26,30,42,.6)');
+      area.globalCompositeOperation='source-in';
+      area.fillStyle=wash;area.fillRect(0,0,w,h);
+      area.globalCompositeOperation='source-over';
+      // A bright rim remains legible even on the dark shirt and background.
+      g.shadowColor='rgba(227,233,255,.95)';
+      g.shadowBlur=5*state.dpr;
+    }
     g.drawImage(sceneB,0,0,w,h);
+    g.shadowBlur=0;
     metal.clearRect(0,0,w,h);
     metal.drawImage(maskCanvas,state.cleanX,state.cleanY,w,h);
     metal.globalCompositeOperation='source-in';

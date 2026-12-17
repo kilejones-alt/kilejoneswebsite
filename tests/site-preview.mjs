@@ -4,6 +4,58 @@ import path from 'node:path';
 import http from 'node:http';
 import {chromium} from 'playwright';
 
+// Measure the composited page. An opaque portrait can cover a working canvas.
+async function portraitShade(page,x,y){
+  const clip={x:x-16,y:y-16,width:32,height:32};
+  const png=await page.screenshot({clip,scale:'css'});
+  return page.evaluate(async data=>{
+    const image=new Image();
+    image.src='data:image/png;base64,'+data;
+    await image.decode();
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.drawImage(image,0,0);
+    const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+    let sum=0;
+    for(let i=0;i<pixels.length;i+=4)sum+=pixels[i];
+    return sum/(pixels.length/4);
+  },png.toString('base64'));
+}
+
+async function checkPortraitSwipe(page){
+  // Both samples are on light skin, clear of the book links at 390 x 844.
+  await page.locator('.home-portrait img').evaluate(image=>image.decode());
+  const cheek=await portraitShade(page,121,685);
+  const neck=await portraitShade(page,172,805);
+  if(cheek>254 || neck>254)throw new Error('The white canvas hides the portrait at rest');
+  const session=await page.context().newCDPSession(page);
+  const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{
+    type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]
+  });
+  // Allow for the 30 fps mobile renderer before sampling each touch position.
+  const paint=()=>page.evaluate(async()=>{
+    for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);
+  });
+  let cheekChange,neckChange;
+  await touch('touchStart',96,663);
+  try{
+    await touch('touchMove',121,685);
+    await paint();
+    cheekChange=Math.abs(cheek-await portraitShade(page,121,685));
+    await touch('touchMove',140,719);
+    await touch('touchMove',156,762);
+    await touch('touchMove',172,805);
+    await paint();
+    neckChange=Math.abs(neck-await portraitShade(page,172,805));
+    await page.screenshot({path:'qa-screenshots/phone-portrait-touch.png'});
+  }finally{
+    await touch('touchEnd');
+    await session.detach();
+  }
+  // A slight translation of the underlying photo alone must not pass.
+  if(cheekChange<20 || neckChange<20)
+    throw new Error('Touch reveal missing over portrait: '+JSON.stringify({cheekChange,neckChange}));
+}
+
 const root=process.cwd();
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript',
   '.json':'application/json','.mp3':'audio/mpeg','.png':'image/png',
@@ -82,6 +134,7 @@ try{
       const menuBoxAfter=await page.locator('#menu-toggle').evaluate(el=>el.getBoundingClientRect().left);
       if(Math.abs(menuBoxAfter-menuBox)>.1)throw new Error('The dropdown controls must stay outside the parallax stage');
     }else{
+      await checkPortraitSwipe(page);
       await page.mouse.move(20,spec.height/2);
       await page.mouse.down();
       await page.mouse.move(spec.width-20,spec.height/2,{steps:8});
