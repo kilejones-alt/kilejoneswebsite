@@ -1,0 +1,40 @@
+@font-face{font-family:Bricolage;src:url(../assets/media/bricolage-grotesque-latin.woff2) format("woff2");font-weight:500 650;font-display:swap}
+*{box-sizing:border-box} html{background:#fff;color:#171719;font-family:Bricolage,Arial,sans-serif}body{margin:0}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid #34449c;outline-offset:4px}a:hover{color:#34449c}
+.folio{width:min(100% - 48px,1200px);margin:auto;min-height:70px;display:flex;align-items:center;justify-content:flex-end;position:relative}
+.brand{font-size:15px;font-weight:650;letter-spacing:-.015em}.nav-toggle{font:600 14px/1.1 Bricolage,Arial,sans-serif;appearance:none;background:#fff;color:#171719;border:0;padding:12px 0 12px 12px;cursor:pointer}
+nav .nav-content{position:absolute;right:0;top:100%;width:245px;background:#fff;z-index:20;padding:18px 22px;box-shadow:0 7px 32px #00000014;display:grid;gap:15px;font-size:15px}nav .nav-content[hidden]{display:none}
+.downloads{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:32px;max-width:880px;margin:8px auto 25px;padding:0 2px;font-size:15px;font-weight:600;color:#34449c}
+.downloads a:focus-visible,.downloads a:hover{text-decoration:underline;text-underline-offset:3px}.kit{width:min(100% - 48px,880px);margin:0 auto}.sheet{position:relative;width:100%;margin:0 auto 12px}.sheet img{width:100%;height:auto;display:block}
+.hotspot{position:absolute;display:block;background:transparent;z-index:2}.hotspot:focus-visible{outline:2px solid #34449c;outline-offset:1px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:normal;border:0}
+.downloads.bottom{margin:3px auto 48px}
+@media(max-width:680px){.folio{min-height:58px;width:calc(100% - 32px)}.kit{width:100%}.downloads{margin:8px 16px 20px;font-size:13px;gap:10px;align-items:center;flex-direction:column}.sheet{margin-bottom:6px}.downloads.bottom{margin:8px 16px 30px}}
+@media print{.folio,.downloads{display:none}.kit{width:100%;margin:0}.sheet{margin:0;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}}
+
+.hotspot-1-1{left:7.18954%;top:89.97790%;width:23.80343%;height:3.03030%;}
+.hotspot-1-2{left:51.96078%;top:89.97790%;width:17.29755%;height:3.03030%;}
+.hotspot-2-1{left:19.33065%;top:61.86869%;width:13.36417%;height:1.80303%;}
+.hotspot-2-2{left:82.26961%;top:81.94444%;width:10.23345%;height:1.70455%;}
+.hotspot-2-3{left:51.96078%;top:83.96465%;width:10.53126%;height:1.70455%;}
+.hotspot-4-1{left:7.18954%;top:16.41414%;width:33.98693%;height:32.32323%;}
+.hotspot-4-2{left:45.42484%;top:21.52778%;width:27.54706%;height:4.92424%;}
+.hotspot-4-3{left:7.18954%;top:58.56111%;width:22.43111%;height:1.95707%;}
+.hotspot-4-4{left:7.18954%;top:65.65758%;width:43.77699%;height:1.95707%;}
+.hotspot-4-5{left:7.18954%;top:76.78435%;width:61.09490%;height:1.95707%;}
+.hotspot-4-6{left:44.11775%;top:81.12778%;width:12.91258%;height:1.65152%;}
+.hotspot-5-1{left:7.18954%;top:19.17614%;width:24.84150%;height:3.15657%;}
+.hotspot-5-2{left:7.18954%;top:40.51452%;width:36.69722%;height:1.83081%;}
+.hotspot-5-3{left:51.96078%;top:40.51452%;width:21.36193%;height:1.83081%;}
+.hotspot-5-4{left:7.18954%;top:47.08018%;width:36.19395%;height:1.83081%;}
+.hotspot-5-5{left:51.96078%;top:47.08018%;width:10.44101%;height:1.83081%;}
+.hotspot-5-6{left:7.18954%;top:53.64583%;width:28.44722%;height:1.83081%;}
+.hotspot-5-7{left:51.96078%;top:53.64583%;width:25.69722%;height:1.83081%;}
+.hotspot-5-8{left:7.18954%;top:60.21149%;width:34.11618%;height:1.83081%;}
+.hotspot-5-9{left:7.18954%;top:79.48705%;width:10.41389%;height:2.04546%;}
+.hotspot-5-10{left:51.96078%;top:79.48705%;width:13.35278%;height:2.04546%;}
+.hotspot-6-1{left:7.18954%;top:20.48611%;width:29.47091%;height:3.66162%;}
+.hotspot-6-2{left:7.18954%;top:24.78377%;width:13.40763%;height:2.27273%;}
+.hotspot-6-3{left:51.96078%;top:20.08365%;width:12.96364%;height:2.27273%;}
+.hotspot-6-4{left:51.96078%;top:23.11395%;width:21.79330%;height:2.27273%;}
+.hotspot-6-5{left:51.96078%;top:26.14426%;width:9.95915%;height:2.27273%;}
+.downloads.downloads-jump{font-size:13px;margin:3px auto 14px}.downloads.bottom{scroll-margin-top:24px}
