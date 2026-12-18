@@ -38,3 +38,43 @@ nav .nav-content{position:absolute;right:0;top:100%;width:245px;background:#fff;
 .hotspot-6-4{left:51.96078%;top:23.11395%;width:21.79330%;height:2.27273%;}
 .hotspot-6-5{left:51.96078%;top:26.14426%;width:9.95915%;height:2.27273%;}
 .downloads.downloads-jump{font-size:13px;margin:3px auto 14px}.downloads.bottom{scroll-margin-top:24px}
+
+/* Continuous web layout. Original artwork and printable page geometry are preserved. */
+@media screen {
+  .kit{display:grid;gap:clamp(22px,3.1vw,40px)}
+  .sheet{margin:0;aspect-ratio:612 / var(--crop-height);overflow:hidden;min-width:0}
+  .sheet>img{position:absolute;top:0;left:0;transform:translateY(var(--crop-shift));}
+  .downloads.bottom{margin-top:clamp(24px,3.1vw,40px)}
+  .sheet:nth-of-type(1){--crop-height:744;--crop-shift:0.00000000%}
+  .sheet:nth-of-type(2){--crop-height:631;--crop-shift:-6.94444444%}
+  .sheet:nth-of-type(3){--crop-height:633;--crop-shift:-6.94444444%}
+  .sheet:nth-of-type(4){--crop-height:623;--crop-shift:-6.94444444%}
+  .sheet:nth-of-type(5){--crop-height:618;--crop-shift:-6.94444444%}
+  .sheet:nth-of-type(6){--crop-height:602;--crop-shift:-6.94444444%}
+  .hotspot-1-1{top:95.7829258%;height:3.2258032%}
+  .hotspot-1-2{top:95.7829258%;height:3.2258032%}
+  .hotspot-2-1{top:68.9381973%;height:2.2630741%}
+  .hotspot-2-2{top:94.1362860%;height:2.1394669%}
+  .hotspot-2-3{top:96.6719537%;height:2.1394669%}
+  .hotspot-4-1{top:12.0385215%;height:41.0914898%}
+  .hotspot-4-2{top:18.5393287%;height:6.2600290%}
+  .hotspot-4-3{top:65.6186182%;height:2.4879606%}
+  .hotspot-4-4{top:74.6401338%;height:2.4879606%}
+  .hotspot-4-5{top:88.7852411%;height:2.4879606%}
+  .hotspot-4-6{top:94.3069049%;height:2.0995246%}
+  .hotspot-5-1{top:15.6755710%;height:4.0453130%}
+  .hotspot-5-2{top:43.0218444%;height:2.3462808%}
+  .hotspot-5-3{top:43.0218444%;height:2.3462808%}
+  .hotspot-5-4{top:51.4360883%;height:2.3462808%}
+  .hotspot-5-5{top:51.4360883%;height:2.3462808%}
+  .hotspot-5-6{top:59.8503194%;height:2.3462808%}
+  .hotspot-5-7{top:59.8503194%;height:2.3462808%}
+  .hotspot-5-8{top:68.2645632%;height:2.3462808%}
+  .hotspot-5-9{top:92.9672227%;height:2.6213662%}
+  .hotspot-5-10{top:92.9672227%;height:2.6213662%}
+  .hotspot-6-1{top:17.8156132%;height:4.8172808%}
+  .hotspot-6-2{top:23.4696775%;height:2.9900368%}
+  .hotspot-6-3{top:17.2861309%;height:2.9900368%}
+  .hotspot-6-4{top:21.2728379%;height:2.9900368%}
+  .hotspot-6-5{top:25.2595580%;height:2.9900368%}
+}
