@@ -220,6 +220,11 @@ window.UZContributorStories = Object.freeze([
       }
     ],
     "reasonImage": null,
-    "photos": []
+    "photos": [
+      {
+        "src": "assets/elaine-portrait.webp",
+        "quote": "As antizionist hatred flooded the Internet, I went back to history to educate myself and lost my apologetic guilt about Israel."
+      }
+    ]
   }
 ]);
