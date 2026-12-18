@@ -15,11 +15,19 @@ const links = [...drawer.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(links, [
   'https://kilejones.substack.com/',
   'https://play.google.com/store/apps/details?id=com.kilejones.antizionismdetector',
-  'https://kilejones-alt.github.io/TheAntizionistGlossary/',
+  'https://kilejones.com/glossary/',
   'media.html#articles',
   'guests.html',
   'https://kilejones-alt.github.io/the-unlikely-zionists/'
 ]);
+for (const page of [home, media, guests]) {
+  assert.ok(page.includes('href="https://kilejones.com/glossary/"'));
+}
+for (const name of ['index.html', 'index-he.html', 'glossary.html', 'glossary-he.html', 'sitemap.xml']) {
+  const page = read('glossary/' + name);
+  assert.ok(page.includes('https://kilejones.com/glossary/'), 'Missing official glossary URL in ' + name);
+  assert.ok(!page.includes('github.io/TheAntizionistGlossary/'), 'Old glossary URL in ' + name);
+}
 assert.match(drawer, />Inverted World<\/a>/);
 assert.match(home, /class="book-feature"/);
 assert.match(home, /class="home-portrait"/);

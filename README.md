@@ -59,3 +59,9 @@ GitHub Actions validates:
 - Keep the former-domain redirect logic isolated in `kilebardenjones-redirect`.
 - Preserve the six-scene art direction unless a deliberate visual revision is requested.
 - Preserve mobile/iOS performance safeguards when changing the renderer.
+
+## Publishing the glossary
+
+The main navigation uses [kilejones.com/glossary/](https://kilejones.com/glossary/). This directory contains the public English and Hebrew pages, citations and supporting assets. The original [glossary repository](https://github.com/kilejones-alt/TheAntizionistGlossary) remains the editorial source and serves existing bookmarks and detector clients.
+
+After publishing edits in the original repository, refresh the website from a clean checkout of that revision with `node scripts/sync-glossary.mjs ../TheAntizionistGlossary`. Run `node tests/site-source.mjs`, review the changes and commit the updated glossary directory. The two deployments are independent. The import leaves existing files in place so old links can be reviewed before any removal.

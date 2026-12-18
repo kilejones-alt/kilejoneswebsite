@@ -63,3 +63,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://kilejones.com/sitemap.xml
+Sitemap: https://kilejones.com/glossary/sitemap.xml
