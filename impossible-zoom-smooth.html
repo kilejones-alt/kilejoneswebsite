@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kile Jones</title>
+<link rel="canonical" href="https://kilejones.com/impossible-zoom-smooth.html">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#090a0d">
+<meta property="og:url" content="https://kilejones.com/impossible-zoom-smooth.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kile Jones">
+<meta property="og:title" content="Kile Jones">
+<meta property="og:image" content="https://kilejones.com/social-lab/impossible-zoom-smooth.gif">
+<meta property="og:image:secure_url" content="https://kilejones.com/social-lab/impossible-zoom-smooth.gif">
+<meta property="og:image:type" content="image/gif">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="315">
+<meta property="og:image:alt" content="The letters of Kile Jones break into three-dimensional beams. A flight through the O reveals the name again.">
+<meta property="og:locale" content="en_US">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#090a0d;color:#faf9f5;font:500 16px system-ui,sans-serif}
+body{display:grid;min-height:100vh;min-height:100svh;place-items:center;margin:0}
+main{width:min(100%,760px);text-align:center;padding:18px 8px}img{display:block;height:auto;width:100%}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.3em}button{border:0;font:inherit;cursor:pointer}a:hover{color:#b9bdff}
+nav{display:flex;flex-wrap:wrap;gap:18px 25px;align-items:center;justify-content:center;margin:20px auto 26px;padding:0 12px}
+.fb{padding:13px 20px;background:#fbf9f2;color:#0c0b0f;border-radius:5px;text-decoration:none;font-weight:650}
+.fb:hover{background:#dfdefd;color:#000}
+button:focus-visible,a:focus-visible{outline:2px solid #adadff;outline-offset:4px}
+</style></head>
+<body><main>
+<a href="/" aria-label="Open Kile Jones’s homepage"><img width="600" height="315" src="https://kilejones.com/social-lab/impossible-zoom-smooth.gif" alt="Kile Jones" fetchpriority="high"></a>
+<nav aria-label="Links"><button type="button" id="copy" class="fb" aria-live="polite">Copy link for Facebook</button><a href="/">Visit kilejones.com</a></nav>
+</main><script>
+const button = document.getElementById('copy');
+button.onclick = async () => {
+  const url = document.querySelector('link[rel=canonical]').href;
+  try {
+    await navigator.clipboard.writeText(url);
+    button.textContent = 'Link copied';
+    setTimeout(() => button.textContent = 'Copy link for Facebook',2400);
+  } catch {
+    window.prompt('Copy this address',url);
+  }
+};
+</script></body></html>
