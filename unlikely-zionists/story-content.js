@@ -71,7 +71,6 @@ window.UZStoryContent = Object.freeze({
       ]
     }
   ],
-  reasonImage: 'assets/nyt-october-2023-original.jpg',
   photos: [
     {src:'assets/kile-family-portrait.jpg', quote:'When I stopped softening my takes on Zionism and said it plainly, the friendships cooled into mere courtesy.'},
     {src:'assets/kile-event-laugh.jpg', quote:'I’m not Jewish, but I stand with Jewish people.'},

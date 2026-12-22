@@ -25,7 +25,6 @@
     const imageAction=viewer.querySelector('.viewer-examine');
     if(imageAction){
       imageAction.hidden=!story.content.photos.some(photo=>photo.src);
-      imageAction.textContent=viewer.classList.contains('is-news-photo')?'VIEW IMAGE':'VIEW PHOTOGRAPHS';
     }
     const shareAction=viewer.querySelector('.story-next-action');
     if(shareAction)shareAction.hidden=index!==names.length-1;
@@ -115,11 +114,9 @@
     photos=story.content.photos.filter(item=>item.src);
     if(!photos.length)return;
     previousFocus=document.activeElement;
-    const artifact=viewer.classList.contains('is-news-photo');
-    slides=artifact?[{src:story.content.reasonImage,quote:'',alt:'New York Times screenshot, October 2023'}]:photos;
+    slides=photos;
     progress.max=slides.length;
     previous.hidden=next.hidden=playback.hidden=slides.length<2;
-    presentation.setAttribute('aria-label',artifact?'New York Times screenshot, October 2023':'Photographs');
     setPaused(reduced.matches);presentation.showModal();close.focus({preventScroll:true});show(0,true);
   });
   close.addEventListener('click',end);

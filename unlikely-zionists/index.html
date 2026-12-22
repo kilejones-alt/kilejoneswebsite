@@ -763,78 +763,26 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
  .submission-step[aria-hidden="false"]{animation:none!important}
 }
 
-/* The authentic, already archived newspaper image accompanies the turning-point
-   chapter. It is a historical artifact, not a verified causal account. */
-.story-viewer .viewer-nyt-artifact{
- position:absolute;z-index:15;
- width:clamp(175px,23vw,315px);
- left:clamp(16px,4.5vw,78px);bottom:clamp(105px,12vh,160px);
- background:rgba(237,250,252,.95);
- padding:7px; border:1px solid var(--ice-border);
- box-shadow:14px 20px 0 rgba(115,183,198,.26);
- color:var(--ruby);
- text-align:left;
- opacity:0;visibility:hidden;pointer-events:none;
- transform:translate3d(-70px,25px,0) rotate(-5deg);
- transition:opacity .85s var(--ease),transform 1.2s var(--ease),visibility .85s,box-shadow .5s var(--ease);
+.stories .story-card.is-portrait .photo-plane{overflow:hidden}
+#story-viewer.is-long-chapter .profile-intro-quote{
+  margin:0 0 32px;color:var(--ruby);
+  font:400 clamp(21px,2vw,28px)/1.45 'Fraunces',Georgia,serif;
 }
-.story-viewer .viewer-nyt-artifact img{
- width:100%;height:clamp(105px,13vw,184px);
- object-fit:cover;object-position:top;
-}
-.story-viewer .viewer-nyt-artifact span{
- display:block;padding:11px 5px 4px;
- font:700 10px/1.5 'DM Sans',Arial,sans-serif;letter-spacing:.14em
-}
-.story-viewer.is-open.is-text-chapter .viewer-nyt-artifact{
- opacity:1;visibility:visible;pointer-events:auto;
- transform:translate3d(0,0,0) rotate(-4deg);
- transition-delay:.6s
-}
-@media(hover:hover) and (pointer:fine){
- .story-viewer.is-open.is-text-chapter .viewer-nyt-artifact:hover{
-   transform:translate3d(0,-10px,0) rotate(0deg);
-   box-shadow:18px 27px 0 rgba(115,183,198,.28)
- }
-}
-@media(max-width:700px){
- .story-viewer .viewer-nyt-artifact{width:clamp(88px,23vw,130px);left:12px;bottom:85px;padding:3px;box-shadow:5px 8px 0 rgba(115,183,198,.2)}
- .story-viewer .viewer-nyt-artifact img{height:67px}
- .story-viewer .viewer-nyt-artifact span{font-size:7px;line-height:1.25;padding:4px}
-}
-@media(prefers-reduced-motion:reduce){
- .story-viewer .viewer-nyt-artifact{transition:none!important;transform:none!important}
-}
-
-/* Documentary first story: front-facing photography, never a fabricated portrait.
-   Cropped existing authorized image until the supplied solo B&W file can be hosted. */
-.stories .story-card.is-portrait .photo-plane,
-.stories .story-card.is-newspaper .photo-plane{overflow:hidden}
 .stories .story-card.is-portrait .photo-plane>img{
   width:172%;height:100%;max-width:none;position:absolute;
   right:0;left:auto;top:0;object-fit:cover;object-position:100% 36%;
   filter:grayscale(1) contrast(1.17);
 }
 .stories .story-card.is-portrait .story-card-copy{z-index:5}
-.stories .story-card.is-newspaper .photo-plane>img{
-  width:100%;height:100%;object-fit:cover;object-position:center top;
-}
 .story-viewer.is-kile-portrait #viewer-image{
   inset:0 auto 0 auto;right:0;left:auto;width:170%;max-width:none;height:100%;
   object-fit:cover;object-position:100% 40%;
   filter:grayscale(1) contrast(1.12);
 }
-.story-viewer.is-news-photo #viewer-image{
-  width:100%;height:100%;object-fit:contain;object-position:center;
-  background:var(--white);filter:none;
-}
 .story-viewer.is-open .viewer-photo{transform:translate3d(0,0,0) rotate(0deg) scale(1)!important}
-.story-viewer.is-open.is-news-photo .viewer-photo{width:min(68vw,720px);height:min(72vh,700px)}
 .story-viewer.is-open .viewer-photo img{transform:none!important}
 .story-viewer.is-open.is-kile-portrait .viewer-photo img{transform:none!important}
-.story-viewer.is-open.is-text-chapter .viewer-nyt-artifact{transform:translate3d(0,0,0) rotate(0deg)}
 @media(max-width:700px){
- .story-viewer.is-open.is-news-photo .viewer-photo{width:calc(100% - 36px);height:min(47vh,400px)}
  .story-viewer.is-kile-portrait #viewer-image{width:190%}
 }
 
@@ -845,9 +793,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
 .story-viewer .viewer-sources a{font:700 clamp(12px,1.2vw,15px)/1.45 'DM Sans',Arial,sans-serif;color:var(--ruby);text-decoration:underline;text-underline-offset:4px}
 .story-viewer .viewer-sources a:hover{color:#271019}
 .story-viewer.is-kile-portrait.photo-webgl-ready .viewer-photo img:not([hidden]),
-.story-viewer.is-news-photo.photo-webgl-ready .viewer-photo img:not([hidden]){opacity:1!important}
-.story-viewer:is(.is-kile-portrait,.is-news-photo) canvas.story-photo-webgl{display:none!important}
-.story-viewer.is-news-photo .viewer-photo{box-shadow:12px 20px 0 rgba(158,0,60,.17)}
+.story-viewer.is-kile-portrait canvas.story-photo-webgl{display:none!important}
 @media(max-width:700px){
  .story-viewer .viewer-sources{gap:8px;padding-top:12px;margin-top:14px}
  .story-viewer .viewer-sources a{font-size:12px}
@@ -865,10 +811,6 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   left:0;right:0;top:0;width:100%;height:100%;
   object-fit:cover;object-position:81% 37%;
   filter:grayscale(1) contrast(1.08);
-}
-.stories .story-card.is-newspaper .photo-plane>img{
-  width:100%;height:100%;object-fit:contain;object-position:center center;
-  background:#fff;filter:none;
 }
 .stories .story-card .story-card-copy{
   box-sizing:border-box;
@@ -915,10 +857,6 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   object-fit:cover;object-position:82% 37%;
   filter:grayscale(1) contrast(1.08);
 }
-.story-viewer.is-news-photo #viewer-image{
-  inset:0;width:100%;height:100%;object-fit:contain;
-  object-position:center center;background:#fff
-}
 .story-viewer .viewer-public-story{
   box-sizing:border-box;min-width:0;overflow-y:auto;overflow-x:hidden;
   scrollbar-gutter:stable;
@@ -960,10 +898,8 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   overflow-y:auto;transform:translate(-50%,0);
   box-shadow:14px 18px 0 rgba(158,0,60,.12)
 }
-.story-viewer.is-open.is-text-chapter .viewer-nyt-artifact{display:none!important}
 .story-viewer .viewer-sources a{display:block;overflow-wrap:anywhere}
 .story-viewer .viewer-controls{bottom:max(18px,env(safe-area-inset-bottom,0px) + 15px)}
-.story-viewer.is-open.is-news-photo .viewer-photo{width:min(50vw,620px);height:min(65dvh,600px)}
 .resources .res-panel{min-width:0;overflow:hidden}
 .resources .res-panel>div{max-width:100%;min-width:0;overflow-wrap:break-word}
 .documentary-archive .archive-layout>*{min-width:0}
@@ -994,9 +930,6 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
    width:min(75vw,330px);height:clamp(160px,34dvh,320px);
    translate:-50% 0;
  }
- .story-viewer.is-open.is-news-photo .viewer-photo{
-   width:min(88vw,440px);height:clamp(160px,32dvh,310px);
- }
  .story-viewer.is-open.published-story:not(.is-text-chapter) .viewer-public-story{
    left:16px;right:16px;top:auto;
    bottom:calc(82px + env(safe-area-inset-bottom,0px));
@@ -1016,7 +949,6 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
  .story-viewer .viewer-controls{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
  .story-viewer .viewer-controls button{width:48px;height:48px}
  .story-viewer.is-open.is-text-chapter #viewer-photo{opacity:0;visibility:hidden;pointer-events:none}
- .story-viewer .viewer-nyt-artifact{display:none!important}
  .resources .resources-panels{gap:10px;overflow:hidden}
  .resources .res-panel{min-width:0}
  .submit .submission-step{padding:clamp(22px,5vw,32px) 16px}
@@ -1357,7 +1289,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   </div>
   <script src="community-config.js?v=20261127-group"></script>
   <script src="form-mail.js?v=20261127-group"></script>
-  <script src="story-content.js?v=20261127-photographs"></script>
+  <script src="story-content.js?v=20261221-people"></script>
   <script src="contributor-stories.js?v=20261221-portraits"></script>
   <script defer>
 (() => {
@@ -1395,17 +1327,16 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
   state.photos=Array(cards.length).fill(null);
   function activeProfile(){return profiles.get(cards[state.active]?.dataset.profile||'kile')||person;}
   function profileChapters(profile=activeProfile()){
-    return [
-      {name:profile.firstName+' is an unlikely Zionist.',story:profile.introQuote,quotation:true},
-      {name:profile.firstName,story:profile.background,sections:profile.backgroundSections},
-      {name:profile.reasonTitle,story:profile.reasonQuote,sections:profile.reasonSections}
-    ];
+    const intro={name:profile.firstName+' is an unlikely Zionist.',story:profile.introQuote,quotation:true};
+    const background={name:profile.firstName,story:profile.background,sections:profile.backgroundSections};
+    const turningPoint={name:profile.reasonTitle,story:profile.reasonQuote,sections:profile.reasonSections};
+    if(profile===person) return [{...intro,sections:background.sections},turningPoint];
+    return [intro,background,turningPoint];
   }
   const progressLine = document.querySelector('#deck-progress-line');
   const progress = document.querySelector('.reading-progress');
   const orderedScenes = [...document.querySelectorAll('[data-section]')];
   // A card represents one person. Chapter artwork is independent of deck order.
-  const founderChapters=[person.photos[0].src,person.photos[1].src,person.reasonImage];
   const staticPhotoUrls=cards.map(card=>profiles.get(card.dataset.profile)?.photos[0]?.src||null);
   let portraitIndex=0;
   function selectPortrait(index) {
@@ -1527,7 +1458,8 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
         quotation.textContent='“'+text+'”';
         body.appendChild(quotation);
       }
-    }else if(Array.isArray(item.sections)&&item.sections.length){
+    }
+    if(Array.isArray(item.sections)&&item.sections.length){
       for(const section of item.sections){
         const part=document.createElement('section');
         part.className='story-passage';
@@ -1543,28 +1475,28 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
         }
         body.appendChild(part);
       }
-    }else{
+    }else if(!item.quotation){
       body.textContent=item.story||'';
     }
   }
 
   function updateViewerImage() {
     const profile=activeProfile();
-    const item=profileChapters(profile)[state.chapter];
+    const chapters=profileChapters(profile);
+    const item=chapters[state.chapter];
     const founder=profile===person;
-    const artifact=founder&&state.chapter===2;
-    const url=founder ? (state.chapter===0 && state.photos[0] || founderChapters[state.chapter])
-      : (state.chapter===0 ? profile.photos[0]?.src : profile.key==='tobias' ? profile.photos[state.chapter]?.src : null);
+    const url=state.chapter===0
+      ? (state.photos[state.active] || profile.photos[0]?.src)
+      : (founder || profile.key==='tobias' ? profile.photos[state.chapter]?.src : null);
     viewer.classList.add('published-story');
     viewer.classList.toggle('is-text-chapter', !url);
-    viewer.classList.toggle('is-intro-chapter', state.chapter===0);
+    viewer.classList.toggle('is-intro-chapter', state.chapter===0 && !item.sections?.length);
     viewer.classList.toggle('is-kile-portrait', founder&&state.chapter===0);
-    viewer.classList.toggle('is-news-photo', artifact);
     viewer.classList.toggle('is-long-chapter', Boolean(item.sections?.length));
     viewer.dataset.profile=founder?'kile':profile.key;
     viewer.dataset.chapter=String(state.chapter);
     document.getElementById('viewer-prev').disabled=state.chapter===0;
-    document.getElementById('viewer-next').disabled=state.chapter===2;
+    document.getElementById('viewer-next').disabled=state.chapter===chapters.length-1;
     const publishedArticle = document.getElementById('viewer-public-story');
     publishedArticle.hidden=false;
     document.getElementById('viewer-public-name').textContent=item.name;
@@ -1574,16 +1506,14 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     document.getElementById('viewer-public-turning-point').hidden = !document.getElementById('viewer-public-turning-point').textContent.trim();
     viewer.classList.toggle('has-real-photo', Boolean(url));
     const viewerPhoto = document.querySelector('#viewer-photo');
-    viewerPhoto.setAttribute('aria-label', artifact
-      ? 'View newspaper image'
-      : 'View photographs');
+    viewerPhoto.setAttribute('aria-label','View photographs');
     if (!url) {
       viewerImage.hidden = true;
       viewerImage.removeAttribute('src');
       return;
     }
     viewerImage.src = url;
-    viewerImage.alt=artifact?'Archival New York Times headline from October 2023':profile.firstName;
+    viewerImage.alt=profile.firstName;
     viewerImage.hidden = false;
   }
 
@@ -1617,7 +1547,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     if (state.lastFocus instanceof HTMLElement) state.lastFocus.focus({preventScroll:true});
   }
   function moveViewer(step) {
-    state.chapter=Math.max(0,Math.min(2,state.chapter+step));
+    state.chapter=Math.max(0,Math.min(profileChapters().length-1,state.chapter+step));
     updateViewerImage();
     viewer.querySelector('.viewer-content').scrollTop=0;
     window.dispatchEvent(new CustomEvent('uz-chapter-change',{detail:{index:state.chapter}}));
@@ -2086,14 +2016,13 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
     for (const url of state.photos) if (url) URL.revokeObjectURL(url);
   });
 
-  // Every reviewed contributor uses the same introduction and reading chapters.
   window.UZStory = Object.freeze({
     get content(){return activeProfile();},
     get chapters(){return profileChapters().map(item=>item.name);},
     get chapterIndex(){return state.chapter;},
     goTo(index) {
       if (!state.viewerOpen) return;
-      state.chapter=Math.max(0,Math.min(2,index));
+      state.chapter=Math.max(0,Math.min(profileChapters().length-1,index));
       updateViewerImage();
       viewer.querySelector('.viewer-content').scrollTop=0;
       window.dispatchEvent(new CustomEvent('uz-chapter-change', {detail:{index:state.chapter}}));
@@ -2527,7 +2456,7 @@ html.scroll-chapter-active :is(#stories-title,#community-title,#resources-title,
 
 
 
-<script src="story-presentation.js?v=20261207-stories"></script>
+<script src="story-presentation.js?v=20261221-people"></script>
 <script>
 (() => {
   const hero = document.querySelector('.hero');
