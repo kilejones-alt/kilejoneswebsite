@@ -26,35 +26,74 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="group.css?v=20261217-head">
+  <link rel="stylesheet" href="group.css?v=20261221-room">
   <script src="../community-config.js" defer></script>
-  <script src="../form-mail.js" defer></script>
-  <script src="group.js?v=20261203" defer></script>
+  <script src="../form-mail.js?v=20261221-group" defer></script>
+  <script src="group.js?v=20261221-room" defer></script>
 </head>
 <body>
   <header class="group-header"><a href="../">The Unlikely Zionists</a><a href="../#community">Back</a></header>
   <main>
-    <section class="group-layout" aria-labelledby="group-title">
-      <div class="group-intro">
+    <section class="group-intro" aria-labelledby="group-title">
         <h1 id="group-title">Group</h1>
         <div class="group-description"><p>Changing your mind can leave you unsure where you belong. This is a place to meet others who never expected to call themselves Zionists, to speak about what changed, and to find company in an experience that can feel isolating.</p><p>Join a conversation, ask a question, or simply listen. You are welcome if you are still finding your words.</p></div>
-        <div class="group-art" aria-hidden="true"><i></i><i></i></div>
+    </section>
+
+    <section id="group-room" aria-label="Live room">
+      <div class="room-stage">
+        <div class="room-frames" aria-hidden="true"><i></i><i></i></div>
+        <div class="room-cover" id="room-cover">
+          <p class="mode">On demand · Audio and video</p>
+          <h2>Live room</h2>
+          <button id="room-open" class="primary" type="button" aria-controls="group-signup" disabled>Join the room</button>
+          <button id="preview-button" class="quiet" type="button" aria-controls="preview" hidden>Preview my camera</button>
+          <noscript><p>Enable JavaScript to use the room.</p></noscript>
+        </div>
+        <div id="preview" hidden>
+          <video id="preview-camera" muted playsinline autoplay></video>
+          <span>Only you can see this preview</span>
+          <div><button id="preview-join" type="button">Continue to join</button><button id="preview-stop" type="button">Stop preview</button></div>
+        </div>
+        <div id="group-video" aria-label="Group video call" hidden></div>
       </div>
-      <div class="group-entry">
-        <div class="group-availability"><strong>Live room</strong><p>The room is available on demand. No group session is scheduled at a set time. After you enter your name and email, the live room opens here. If you are the first person in the room, you will need to sign in; others can join as guests.</p></div>
-        <form id="group-form">
+      <div class="room-caption">
+        <p id="room-info">Enter your name and email to join. The first person to start a call signs in to Jitsi. Others can join as guests.</p>
+        <a id="group-call" target="_blank" rel="noopener noreferrer" hidden>Open in Jitsi ↗</a>
+      </div>
+      <p id="room-status" role="status" aria-live="polite"></p>
+      <button type="button" id="group-back" hidden>Close room</button>
+    </section>
+
+    <section class="group-entry" id="group-signup" aria-label="Group requests">
+      <form id="group-form" method="post">
+        <fieldset id="purpose">
+          <legend>How would you like to take part?</legend>
+          <div class="choices">
+            <label><input type="radio" name="group_action" value="join" required><span>Join the room</span></label>
+            <label><input type="radio" name="group_action" value="signup"><span>Sign up</span></label>
+            <label><input type="radio" name="group_action" value="post"><span>Submit a post</span></label>
+            <label><input type="radio" name="group_action" value="lead"><span>Lead a conversation</span></label>
+          </div>
+        </fieldset>
+        <fieldset id="request-fields" hidden disabled>
+          <legend id="request-title"></legend>
+          <p id="request-description"></p>
+          <div class="contact-fields">
           <div class="field"><label for="group-name">NAME</label><input id="group-name" name="name" autocomplete="name" maxlength="100" required></div>
           <div class="field"><label for="group-email">EMAIL</label><input id="group-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+          </div>
+          <div class="field" id="details-wrap" hidden>
+            <label for="request-details" id="details-label">YOUR POST</label>
+            <textarea name="message" id="request-details" rows="5" maxlength="5000" disabled></textarea>
+          </div>
           <label class="consent"><input type="checkbox" name="consent" required><span>I agree to be contacted by Unlikely Zionists.</span></label>
           <div class="honeypot" aria-hidden="true"><label for="group-website">Website</label><input id="group-website" name="website" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" id="group-submit" disabled>ENTER LIVE ROOM</button>
-        </form>
+          <button type="submit" id="group-submit" disabled>Continue</button>
+        </fieldset>
+      </form>
         <p id="group-status" role="status" aria-live="polite"></p>
-        <div id="group-room" hidden><div id="group-video" aria-label="Group conversation"></div><a id="group-call" class="call-link" target="_blank" rel="noopener noreferrer">JOIN THE CONVERSATION</a><p class="room-note">The first person to start a call will need to sign in; others can join as guests.</p><button id="group-back" type="button">Back</button></div>
-        <a class="contact" href="mailto:kilebardenjones@gmail.com">Contact</a>
-      </div>
     </section>
   </main>
-  <footer><a href="../">The Unlikely Zionists</a><a href="../#submit">Share your story</a></footer>
+  <footer><a href="mailto:kilebardenjones@gmail.com">Contact</a><a href="../#submit">Share your story</a></footer>
 </body>
 </html>

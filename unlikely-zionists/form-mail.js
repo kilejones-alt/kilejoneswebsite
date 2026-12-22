@@ -15,7 +15,9 @@
     for(const [key,values] of fields)body.set(key,values.join(', '));
     body.set('reference',reference);
     body.set('submission_type',kind);
-    body.set('_subject',`The Unlikely Zionists — ${kind} — ${reference}`);
+    const groupActions=new Map([['join','Room entry'],['signup','Sign up'],['post','Post for review'],['lead','Offer to lead']]);
+    const action=kind==='Group request' && groupActions.get(source.get('group_action'));
+    body.set('_subject',`The Unlikely Zionists — ${kind} — ${action ? action+' — ' : ''}${reference}`);
     body.set('_template','table');
     body.set('_url',website);
     body.set('_honey',String(source.get('website')||''));
