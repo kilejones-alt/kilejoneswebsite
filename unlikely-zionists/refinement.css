@@ -68,7 +68,20 @@
 @media(prefers-reduced-motion:reduce){:is(.hero-core,.community-purpose,.community-information details,.community-text-link,.email-fallback,.invitation-link,.story-entry-link,.story-next-action,.site-footer a,.community .join-button,.submit .form-controls button,.community-reading-list a){transition:none;translate:0 0!important}}
 
 /* Keep Mish's full face and shoulders within the existing portrait frame. */
-.stories #story-mish .photo-plane>img{left:0;right:0;width:100%;object-fit:cover;object-position:center 32%}
+/* These portraits are already framed for the cards. */
+.stories :is(#story-mish,#story-lior,#story-elaine) .photo-plane>img{
+  left:0;right:0;width:100%;object-fit:cover;object-position:center;transform:none!important
+}
+.stories #story-elaine .photo-plane>img{filter:none}
+.stories #story-tobias .photo-plane>img{
+  opacity:0;object-fit:contain;object-position:center;transition:opacity .45s ease
+}
+.stories #story-tobias .photo-plane>img.is-current,
+.stories #story-tobias .photo-plane>img:only-of-type{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .stories #story-tobias .photo-plane>img{transition:none}
+  #story-viewer:not(.is-open){opacity:0!important;visibility:hidden!important;transition:none!important}
+}
 
 /* On narrow screens the fixed wordmark yields once the hero leaves view. */
 @media(max-width:600px){body.past-hero:not(.menu-open) .site-header .brand{opacity:0!important;visibility:hidden;pointer-events:none}}
