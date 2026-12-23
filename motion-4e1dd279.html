@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kile Jones — Against antizionism</title>
+<link rel="canonical" href="https://kilejones.com/motion-4e1dd279.html">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:url" content="https://kilejones.com/motion-4e1dd279.html">
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kile Jones" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content="Kile Jones — Against antizionism" />
+<meta property="og:description" content="Kile Jones is an author and researcher of antizionism (anti-Zionism) and antisemitism. Author of The Left Arm: A Primer on Modern Antizionism." />
+<meta property="og:image" content="https://kilejones.com/social-lab/against-antizionism-b2e750d3.gif" />
+<meta property="og:image:secure_url" content="https://kilejones.com/social-lab/against-antizionism-b2e750d3.gif" />
+<meta property="og:image:type" content="image/gif" />
+<meta property="og:image:width" content="600" />
+<meta property="og:image:height" content="315" />
+<meta property="og:image:alt" content="Kile Jones — Against antizionism. The black letters separate in 3D and reassemble, with .COM inside the O." />
+<meta property="og:video" content="https://kilejones.com/social-lab/against-antizionism-4e1dd279.mp4">
+<meta property="og:video:url" content="https://kilejones.com/social-lab/against-antizionism-4e1dd279.mp4">
+<meta property="og:video:secure_url" content="https://kilejones.com/social-lab/against-antizionism-4e1dd279.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="600">
+<meta property="og:video:height" content="316">
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Kile Jones — Against antizionism" />
+<meta name="twitter:description" content="Kile Jones is an author and researcher of antizionism (anti-Zionism) and antisemitism. Author of The Left Arm: A Primer on Modern Antizionism." />
+<meta name="twitter:image" content="https://kilejones.com/social-lab/against-antizionism-b2e750d3.gif" />
+<meta name="twitter:image:alt" content="Kile Jones — Against antizionism. The black letters separate in 3D and reassemble, with .COM inside the O." />
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;color:#101010;background:#fff;font:500 16px/1.3 system-ui,sans-serif}
+main{width:min(100vw,700px);padding:20px 0}
+video,img{display:block;width:100%;height:auto;aspect-ratio:600/316;object-fit:contain}
+[hidden]{display:none}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 20px;margin:22px 18px 0}
+a,button{font:inherit;color:inherit;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:4px;background:white;border:0;padding:10px 4px}
+#copy{font-weight:650;text-decoration:none;background:#111;color:#fff;border-radius:4px;padding:13px 21px}
+#copy:hover{background:#343434}
+:focus-visible{outline:2px solid #535353;outline-offset:5px}
+@media(max-width:480px){#copy{flex-basis:100%}nav{gap:12px 22px;margin:20px 24px 0}}
+</style>
+</head>
+<body>
+<main aria-label="Kile Jones — Against antizionism">
+<video id="film" width="600" height="316" aria-label="Kile Jones — Against antizionism" poster="https://kilejones.com/social-lab/against-antizionism-9f8dd43e.png" muted loop playsinline preload="auto">
+<source src="https://kilejones.com/social-lab/against-antizionism-4e1dd279.mp4" type="video/mp4">
+<img width="600" height="315" alt="Kile Jones — Against antizionism" src="https://kilejones.com/social-lab/against-antizionism-b2e750d3.gif">
+</video>
+<nav aria-label="Preview controls">
+<button type="button" id="copy" aria-live="polite">Copy test link</button>
+<button type="button" id="motion" hidden>Play</button>
+<a href="/">Visit kilejones.com</a>
+</nav>
+</main>
+<script>
+const film = document.getElementById('film');
+const motion = document.getElementById('motion');
+const copy = document.getElementById('copy');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reset;
+copy.onclick = async () => {
+  const link = document.querySelector('link[rel=canonical]').href;
+  try {
+    await navigator.clipboard.writeText(link);
+    copy.textContent = 'Link copied';
+    clearTimeout(reset);
+    reset = setTimeout(() => { copy.textContent = 'Copy test link'; }, 2500);
+  } catch { window.prompt('Copy this link', link); }
+};
+function showFallback() {
+  const img = film.querySelector('img');
+  if (!img) return;
+  const animated = img.src;
+  const toggle = playing => {
+    img.src = playing ? animated : film.poster;
+    motion.textContent = playing ? 'Pause' : 'Play';
+  };
+  film.replaceWith(img);
+  toggle(!reduced.matches);
+  motion.onclick = () => toggle(img.src !== animated);
+}
+function play() {
+  film.play().catch(() => { if (film.error) showFallback(); });
+}
+motion.hidden = false;
+motion.onclick = () => film.paused ? play() : film.pause();
+film.onplaying = () => { motion.textContent = 'Pause'; };
+film.onpause = () => { motion.textContent = 'Play'; };
+film.querySelector('source').onerror = showFallback;
+film.onerror = showFallback;
+if (film.error || film.networkState === 3) showFallback();
+else if (!reduced.matches) play();
+</script>
+</body>
+</html>
