@@ -161,7 +161,7 @@ try{
     if(!(await page.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('900 32px Unbounded','KILE JONES');})))throw new Error('Wordmark font not loaded');
     await page.locator('#menu-toggle').click();
     if(await page.locator('#menu-toggle').getAttribute('aria-expanded')!=='true'
-      || await page.locator('#mobile-drawer a').count()!==6
+      || await page.locator('#mobile-drawer a').count()!==7
       || await page.locator('#mobile-drawer a').first().innerText()!=='Inverted World')
       throw new Error('Menu failed');
     await page.keyboard.press('Escape');

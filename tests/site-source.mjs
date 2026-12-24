@@ -16,6 +16,7 @@ assert.deepEqual(links, [
   'https://kilejones.substack.com/',
   'https://play.google.com/store/apps/details?id=com.kilejones.antizionismdetector',
   'https://kilejones.com/glossary/',
+  '/speaking/',
   'media.html#articles',
   'guests.html',
   'https://kilejones-alt.github.io/the-unlikely-zionists/'
