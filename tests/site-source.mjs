@@ -31,7 +31,7 @@ for (const name of ['index.html', 'index-he.html', 'glossary.html', 'glossary-he
 assert.match(drawer, />Inverted World<\/a>/);
 assert.match(home, /class="book-feature"/);
 assert.match(home, /class="home-portrait"/);
-assert.match(home, /hero-ink\.js\?v=20261217touch/);
+assert.match(home, /hero-ink\.js\?v=20261224perf/);
 assert.match(hero, /uniform vec2 texel,offset/);
 assert.match(hero, /letterUv=uv-vec2\(offset\.x,-offset\.y\)/);
 assert.match(script, /x:state\.cleanX,y:state\.cleanY/);

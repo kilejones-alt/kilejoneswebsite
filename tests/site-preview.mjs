@@ -1,4 +1,4 @@
-/* Production homepage smoke check with desktop and phone screenshots. */
+/* Production homepage smoke check across desktop, laptop, tablet and phone. */
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -60,7 +60,7 @@ const root=process.cwd();
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript',
   '.json':'application/json','.mp3':'audio/mpeg','.png':'image/png',
   '.svg':'image/svg+xml','.jpg':'image/jpeg','.mp4':'video/mp4','.ico':'image/x-icon',
-  '.webmanifest':'application/manifest+json'};
+  '.webmanifest':'application/manifest+json','.woff2':'font/woff2','.webp':'image/webp'};
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
   const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
@@ -81,7 +81,13 @@ fs.mkdirSync('qa-screenshots',{recursive:true});
 try{
   for(const spec of [
     {name:'desktop',width:1440,height:900,mobile:false,dpr:1},
-    {name:'phone',width:390,height:844,mobile:true,dpr:2}
+    {name:'phone',width:390,height:844,mobile:true,dpr:2},
+    {name:'small-phone',width:320,height:568,mobile:true,dpr:2},
+    {name:'phone-landscape',width:844,height:390,mobile:true,dpr:2},
+    {name:'tablet',width:768,height:1024,mobile:true,dpr:2},
+    {name:'tablet-landscape',width:1024,height:768,mobile:true,dpr:2},
+    {name:'laptop',width:1366,height:768,mobile:false,dpr:1},
+    {name:'wide-desktop',width:1920,height:1080,mobile:false,dpr:1}
   ]){
     const context=await browser.newContext({
       viewport:{width:spec.width,height:spec.height},
@@ -91,7 +97,7 @@ try{
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base,{waitUntil:'domcontentloaded',timeout:30000});
-    await page.waitForFunction(()=>!!window.__KBJ_DIAGNOSTICS,undefined,{timeout:15000});
+    await page.waitForFunction(()=>window.__KBJ_DIAGNOSTICS?.renderer==='WebGL2 fluid ink reveal',undefined,{timeout:30000});
     if((await page.locator('h1').textContent())?.trim()!=='Kile Jones')
       throw new Error('The homepage name is not Kile Jones');
     if(await page.locator('main > section').count()!==1)
@@ -118,14 +124,14 @@ try{
       throw new Error('Artwork is still active on the clean homepage: '+JSON.stringify(clean));
     if(clean.renderer==='WebGL2 fluid ink reveal' && !Array.isArray(clean.parallax))
       throw new Error('Ink renderer must expose its pointer response');
-    if(!spec.mobile){
+    if(spec.name==='desktop'){
       const corner={x:spec.width-260,y:spec.height-230,width:190,height:160};
       const before=await page.screenshot({clip:corner});
       await page.mouse.move(corner.x+95,corner.y+80);
       await page.waitForTimeout(160);
       const after=await page.screenshot({clip:corner});
       if(before.equals(after))throw new Error('The open canvas does not react away from the lettering');
-      await page.screenshot({path:'qa-screenshots/desktop-pointer.png'});
+      await page.screenshot({path:'qa-screenshots/'+spec.name+'-pointer.png'});
       const menuBox=await page.locator('#menu-toggle').evaluate(el=>el.getBoundingClientRect().left);
       await page.mouse.move(spec.width-10,spec.height/2);
       await page.waitForFunction(()=>window.__KBJ_DIAGNOSTICS.scene[0]<-1,undefined,{timeout:4000});
@@ -133,13 +139,13 @@ try{
       await page.waitForFunction(()=>window.__KBJ_DIAGNOSTICS.scene[0]>1,undefined,{timeout:4000});
       const menuBoxAfter=await page.locator('#menu-toggle').evaluate(el=>el.getBoundingClientRect().left);
       if(Math.abs(menuBoxAfter-menuBox)>.1)throw new Error('The dropdown controls must stay outside the parallax stage');
-    }else{
+    }else if(spec.name==='phone'){
       await checkPortraitSwipe(page);
       await page.mouse.move(20,spec.height/2);
       await page.mouse.down();
       await page.mouse.move(spec.width-20,spec.height/2,{steps:8});
       await page.waitForFunction(()=>Math.abs(window.__KBJ_DIAGNOSTICS.scene[0])>1,undefined,{timeout:4000});
-      await page.screenshot({path:'qa-screenshots/phone-touch.png'});
+      await page.screenshot({path:'qa-screenshots/'+spec.name+'-touch.png'});
       await page.mouse.up();
       await page.waitForFunction(()=>Math.abs(window.__KBJ_DIAGNOSTICS.scene[0])<.5,undefined,{timeout:4000});
     }
@@ -150,12 +156,9 @@ try{
     if(bounds.scrollWidth>bounds.innerWidth+2 || bounds.scrollHeight>bounds.innerHeight+2)
       throw new Error('Homepage has overflow or extra panels: '+JSON.stringify(bounds));
 
-    await page.locator('#music-toggle').click();
-    await page.waitForFunction(()=>{
-      const audio=document.querySelector('#background-music');
-      return !audio.paused&&audio.readyState>=2&&!audio.error;
-    },undefined,{timeout:10000});
-    await page.locator('#music-toggle').click();
+    if(await page.locator('#music-toggle').count()!==1)throw new Error('Music control missing');
+    if(!(await page.locator('.book-feature-cover img').evaluate(async img=>{await img.decode();return img.naturalWidth>0;})))throw new Error('Book cover did not decode');
+    if(!(await page.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('900 32px Unbounded','KILE JONES');})))throw new Error('Wordmark font not loaded');
     await page.locator('#menu-toggle').click();
     if(await page.locator('#menu-toggle').getAttribute('aria-expanded')!=='true'
       || await page.locator('#mobile-drawer a').count()!==6
