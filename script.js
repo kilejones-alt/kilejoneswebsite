@@ -151,12 +151,35 @@
 
   // Progressive GPU stage; the established 2D/video renderer stays intact.
   const gpuRenderer = SHOW_MATERIALS ? (window.KBJGpuRenderer?.create(canvas, video) || null) : null;
-  const inkRenderer = !SHOW_MATERIALS && !reduceMotion ? (window.KBJInkRenderer?.create(canvas) || null) : null;
+  let inkRenderer = null;
+  let inkPending = !SHOW_MATERIALS && !reduceMotion;
+  let layoutKey = '';
+  let frameRequest = null;
+  function scheduleFrame(){
+    if(frameRequest===null && state.running) frameRequest=requestAnimationFrame(frame);
+  }
 
   setupUI();
   setupCursor();
   if (SHOW_MATERIALS) setupVideo();
+  // Paint the lightweight wordmark first. Load its exact font explicitly so
+  // the GPU relief is built once from the final glyphs, not from fallback type.
   resize();
+  const heroFont = `${HERO_PROFILE.weight} 32px ${HERO_PROFILE.family}`;
+  const fontReady = document.fonts?.load(heroFont,'KILE JONES') || Promise.resolve();
+  Promise.resolve(fontReady).catch(()=>{}).then(()=>{
+    resize();
+    // Let the static frame and controls paint before synchronous GPU setup.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(inkPending){
+        inkPending=false;
+        inkRenderer=window.KBJInkRenderer?.create(canvas)||null;
+        inkRenderer?.resize(maskCanvas,state.bounds);
+        // Same sweep duration and interval, measured from the ready stage.
+        state.start=performance.now();
+      }
+    }));
+  });
   document.fonts?.ready.then(() => { if(state.running) resize(); });
   addEventListener('resize', debounce(resize, 80), { passive: true });
   window.visualViewport?.addEventListener('resize',debounce(resize,120),{passive:true});
@@ -165,19 +188,28 @@
     if(event.persisted){
       state.last=performance.now();
       resize();
-      if(!state.running){state.running=true;requestAnimationFrame(frame);}
+      if(!state.running){state.running=true;scheduleFrame();}
     }
   },{passive:true});
   document.addEventListener('visibilitychange', () => {
     state.running = !document.hidden;
+    if (!state.running && frameRequest!==null) {cancelAnimationFrame(frameRequest);frameRequest=null;}
     if (state.running) {
       state.last = performance.now();
       state.lastDraw = 0;
-      requestAnimationFrame(frame);
+      scheduleFrame();
     }
   });
 
-  requestAnimationFrame(frame);
+  scheduleFrame();
+  // GitHub Pages controls its own HTTP Cache-Control. A narrowly scoped
+  // browser cache retains only the exact versioned homepage assets, never HTML.
+  if('serviceWorker' in navigator && location.pathname==='/'){
+    const register=()=>navigator.serviceWorker.register('/home-cache-v1.js').catch(()=>{});
+    const idle=()=>window.requestIdleCallback ? requestIdleCallback(register,{timeout:5000}) : setTimeout(register,2000);
+    if(document.readyState==='complete')idle();
+    else window.addEventListener('load',idle,{once:true});
+  }
 
   function setupUI() {
     let menuCloseTimer=0;
@@ -349,6 +381,12 @@
 
     const bw = Math.max(1, Math.round(state.w * state.dpr));
     const bh = Math.max(1, Math.round(state.h * state.dpr));
+    const fontLoaded = !document.fonts || document.fonts.check(`${HERO_PROFILE.weight} 32px ${HERO_PROFILE.family}`,'KILE JONES');
+    const navBottom=menuToggle?.getBoundingClientRect().bottom||58;
+    const key=[state.w,state.h,bw,bh,state.dpr,state.mobile,fontLoaded,navBottom].join('|');
+    if(key===layoutKey)return;
+    layoutKey=key;
+    state.staticPainted=false;
     [canvas, maskCanvas, sceneA, sceneB].forEach((c) => { c.width = bw; c.height = bh; });
     canvas.style.width = `${state.w}px`;
     canvas.style.height = `${state.h}px`;
@@ -599,8 +637,9 @@
   }
 
     function frame(now) {
+    frameRequest=null;
     if (!state.running) return;
-    requestAnimationFrame(frame);
+    scheduleFrame();
     // The figure gallery has its own inexpensive motion; stop drawing the
     // hidden WebGL hero while visitors are below it.
     if(window.scrollY>=state.h){
@@ -638,7 +677,9 @@
     updateLetterHover();
     updateEntry(now,Math.min(.05,elapsed));
     if (!SHOW_MATERIALS) {
+      if(reduceMotion && state.staticPainted)return;
       drawCleanWordmark(dt,now);
+      state.staticPainted=true;
       window.__KBJ_DIAGNOSTICS = {
         renderer:state.cleanGpuActive ? 'WebGL2 fluid ink reveal' : 'Canvas 2D ink reveal',heroTry:HERO_TRY,
         materialsEnabled:false,parallax:[+state.cleanX.toFixed(2),+state.cleanY.toFixed(2)],
@@ -767,7 +808,7 @@
   // A brief, interruptible pass over the type shows touch users the interaction.
   // Keep the white field still between passes and let input take over immediately.
   function guidedSweep(now) {
-    if(reduceMotion || !state.mark || pointer.down || mobileDrawer?.classList.contains('is-open'))return null;
+    if(reduceMotion || inkPending || !state.mark || pointer.down || mobileDrawer?.classList.contains('is-open'))return null;
     const age=(now-(state.lastGesture??state.start))*.001;
     const delay=state.lastGesture===null ? .55 : 9;
     if(age<delay)return null;
@@ -795,8 +836,11 @@
       -nx*Math.min(state.mobile?10:18,state.w*.018),dt,8);
     [state.sceneY,state.sceneVY] = springAxis(state.sceneY,state.sceneVY,
       -ny*Math.min(state.mobile?7:12,state.h*.015),dt,8);
-    if(portrait)portrait.style.transform=`translate3d(${state.sceneX.toFixed(2)}px,${state.sceneY.toFixed(2)}px,0)`;
-    hero.style.transform='none';
+    if(portrait){
+      const transform=`translate3d(${state.sceneX.toFixed(2)}px,${state.sceneY.toFixed(2)}px,0)`;
+      if(portrait.style.transform!==transform)portrait.style.transform=transform;
+    }
+    if(hero.style.transform!=='none')hero.style.transform='none';
     const targetX = nx * Math.min(state.mobile?5:12,state.w*.012);
     const targetY = ny * Math.min(state.mobile?4:8,state.h*.010);
     [state.cleanX,state.cleanVX] = springAxis(state.cleanX,state.cleanVX,targetX,dt);
