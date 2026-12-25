@@ -229,5 +229,49 @@ window.UZContributorStories = Object.freeze([
         "quote": "I never thought of myself as an antizionist, even though my views were, in practice, antizionist."
       }
     ]
+  },
+  {
+    "key": "shoshannah",
+    "firstName": "Shoshannah",
+    "displayName": "Shoshannah K",
+    "introQuote": "I can feel safer and more comfortable there than in a quiet suburban area in America. I can be me.",
+    "background": "",
+    "backgroundSections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "On October 8, a boy from the Middle East at the school where I work exclaimed, “Ms. B, I did not know you were Jewish.” I was in such a state. Terrified for family in Israel. Would this happen again? Would it happen here? I lived in a small city that was the first place many families from wars in the Middle East came to. Would it happen here? Would they kill me? I was a mix of lack of sleep, anxiety, total fear, and a heaviness for people I didn’t know who had been brutally murdered by terrorists in Israel.",
+          "For a day or so, the staff at my school were great. One teacher had seen me crying and bought me beautiful flowers. My friends, a counselor, and the school psychologist comforted me. Slowly things changed. Slowly I changed. It became clear, as the days went on and Israel finally made it into Gaza, that colleagues did not care about the hostages in the way I cared for them. There was a lunch and a “We won’t talk about this again” from one friend watching my emotional reaction. Surely they had to get the hostages back? Surely they saw this was wrong? 220 people were taken from their beds, including babies, old people, and children. Surely any other country would get them back?",
+          "I posted constantly on social media from the standpoint of Jews. Release the hostages. The Red Cross had not been to visit the hostages. There was one family, a family with red hair, a mother with two babies… People started to not say a word. I would post something about Israel or the hostages, and overnight the likes, sad emojis, and comments had stopped. An echo chamber of crickets. If I posted my friends or a picture of my child, I would get seventy likes; if it was Israel or the hostages, not one word.",
+          "I didn’t talk about it at work. I was frightened of what people would say. I had read comments from strangers on any posts about the hostages. They deserved it. Israel should not have gone into Gaza. But… the hostages? There was a silence. The vice principal told me she had been shown a post or two. “They don’t understand. You are coming from a place that is so personal. They are young, it is a war, it’s bad. They don’t understand.” I didn’t understand. I was fiercely Zionist now. This was about the survival of my people, MY FAMILY (even the ones I didn’t know, the other Jews that lived there, OUR survival).",
+          "My stepbrother and his family in Israel knew Hersh, one of the more famous hostages. His mother tirelessly spoke on CNN, on the radio, and advocated for the hostages. She saw prominent politicians and spoke constantly about getting the hostages freed. No one I knew who was not Jewish said a word to me. Not one word. Only two very good friends that I still saw, who were not Jewish, said a peep.",
+          "At school, a couple of teachers would walk past, eyes down. The counselor I had had lunch with every day had said, the first week of the war, “We should not talk about the war at work.” I was initially fine with that; I was too fired up. Then I realized I couldn’t even talk about my family. My father, who was 92 when the war broke out, lived in Jerusalem with my stepmother. Only two people asked about my dad. Three of my step-siblings and their families also lived in Israel with their children. My nephew was doing his army service and was in a unit on the front lines in Gaza from day 1 of that war. His sister was in the middle of the action, on a tank, working as a paramedic. I could not say a word at work, to the woman I had had lunch with for NINE years. Suddenly she started being less available for lunch and blamed the demands of her new role in a new position.",
+          "One day Israel went into Lebanon. A lovely teacher I worked with was from Lebanon. We worked together a great deal. I texted her. “I try and be mindful. I feel I have to say something about this week as things affected those in Lebanon. I hope this doesn’t affect our working relationship and I know you are upset as I am, and wish this war stuff would just be over. Much love and have a great weekend.” She responded, “This was very thoughtful of you! I know you and your heart and wasn’t worried. Sending you all my love and enjoy your well-deserved weekend.”",
+          "On Monday morning I was called to the principal’s office. She told me that I had sent a text to a colleague that had greatly upset her. She said gently that I was NOT to talk about the war at all at work, as it upset people. I assured her my text was kind and that I did not talk about the war at work. At all. I did not want to hear the responses I thought I might hear. I did NOT talk about the war at all at work. I left bewildered at this scolding over what had been my good intentions.",
+          "I lost some friends outside of school. Another teacher and her husband were posting about false flags; the husband posted that the Israelis had created the Nova Festival massacre themselves. I began to only hang out with people from Temple. I joined a book group and went to another monthly event where attendees were MUCH older than me, but at least I felt safe.",
+          "By this point I was barely having lunch with the counselor at all. Then one day she posted something. It was a montage of pro-Palestinian protests. One from London, one from Spain, one from Milan, one from Toronto, and several more. In the middle of the page she had typed, “We ALL agree.” Two of the banners in front of the protests said, “GLOBALIZE THE INTIFADA.” Did she not know this meant “kill the Jews” to me? Did she not know how offensive it was? My hands shook and I texted her, “I saw your post.” She texted back immediately. “I do not want to talk about it.” So we didn’t, and I stopped speaking to her at work after that."
+        ]
+      }
+    ],
+    "reasonTitle": "An unlikely story",
+    "reasonQuote": "",
+    "reasonSections": [
+      {
+        "heading": "",
+        "paragraphs": [
+          "As soon as it was safe to visit, I went to visit my family. I cried as I walked through the airport past all the posters of the hostages still being held, candles and flowers next to their photos. The streets were full of their posters and yellow ribbons. In Hersh’s neighborhood, where my parents lived, larger posters filled the sides of buildings with his young face. I had cried when I landed. I was home; I felt safer than I had at home. I suddenly decided I wanted to move there, but my daughter, who is 24, does not want to move there and is keeping me in the States for now.",
+          "Three years on, I reflect. How I was scolded for commiserating with a colleague over a war that had now reached her family as well. How I could not tell my principal what it felt like to walk down the corridors of school and have some refuse to look at me. How uncomfortable I felt about the “globalize the Intifada” post and what it truly means to Jews. I haven’t said a word; this woman is her good friend and I have no idea how this information would be received.",
+          "It feels pretty toxic, and I will probably retire at the end of the year. I got in trouble for taking a sick day before Thanksgiving break to get to Israel to see my father and arrive before Shabbat began on Friday. Our contract states that we must not take a day before an extended break. I explained after the fact that I hadn’t been able to go earlier in the year because there was a war with Iran. I explained Shabbat. I explained El Al does not fly on Saturday. I didn’t know how to even bring up the reason for the necessity of taking this day off because of where I was flying to… They kept saying “The Contract.” It didn’t seem to matter.",
+          "I will probably retire this year. Two years early. I can manage it. I can go for extended periods to Israel, where they worry about the next bomb falling and if they will have time to run to a shelter, exactly one and a half minutes. I can feel safer and more comfortable there than in a quiet suburban area in America. I can be me."
+        ]
+      }
+    ],
+    "reasonImage": null,
+    "photos": [
+      {
+        "src": "assets/shoshannah-ribbon.webp",
+        "quote": "I can feel safer and more comfortable there than in a quiet suburban area in America. I can be me."
+      }
+    ]
   }
 ]);
