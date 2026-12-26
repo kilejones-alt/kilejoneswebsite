@@ -1,3 +1,4 @@
+import { withShareCard } from './share-cards.mjs';
 // Refresh the static public site from an already built, trusted glossary checkout.
 // The app and old bookmarks continue to use the original publication.
 import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, copyFileSync} from 'node:fs';
@@ -46,7 +47,13 @@ for(const page of pages) {
 for(const path of output){
   const target=resolve(dest,path);
   mkdirSync(dirname(target),{recursive:true});
-  if(texts.has(path))writeFileSync(target,texts.get(path));
+  if (path.endsWith('.html') && path !== '404.html') {
+    const html = texts.get(path);
+    const alias = html.match(/<meta\b[^>]*content="0;\s*url=([^"]+)"[^>]*>/i)?.[1];
+    const source = alias ? texts.get(alias.split(/[?#]/)[0]) : '';
+    const palette = path === 'privacy.html' ? 'contact' : 'glossary';
+    writeFileSync(target, withShareCard(html, palette, source));
+  } else if(texts.has(path))writeFileSync(target,texts.get(path));
   else copyFileSync(resolve(src,path),target);
 }
 console.log('Updated '+pages.length+' pages and '+(output.size-pages.length)+' supporting files.');

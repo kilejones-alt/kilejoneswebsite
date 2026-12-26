@@ -1,3 +1,4 @@
+import { withShareCard } from '../../scripts/share-cards.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -91,7 +92,7 @@ ${storyBody}
   <footer><a href="../../">The Unlikely Zionists</a><a href="../../#submit">Share your story</a></footer>
 </body></html>
 `;
-  fs.writeFileSync(path.join(directory, 'index.html'), html);
+  fs.writeFileSync(path.join(directory, 'index.html'), withShareCard(html, 'unlikely-stories'));
 }
 
 const cards = profiles.map(profile => {
@@ -113,5 +114,5 @@ const indexHtml = `<!doctype html><html lang="en"><head>
 </head><body><header class="site-header"><a class="site-name" href="../">THE UNLIKELY ZIONISTS</a><nav aria-label="Page navigation"><a href="../">Home</a><a href="../speakers/">Speakers</a><a href="../group/">Group</a></nav></header>
 <main class="stories-index"><p class="eyebrow">THE UNLIKELY ZIONISTS</p><h1>Stories</h1><div class="story-list">${cards}</div></main>
 <footer><a href="../">The Unlikely Zionists</a><a href="../#submit">Share your story</a></footer></body></html>`;
-fs.writeFileSync(path.join(here, 'index.html'), indexHtml);
+fs.writeFileSync(path.join(here, 'index.html'), withShareCard(indexHtml, 'unlikely-stories'));
 console.log(`Built ${profiles.length} story pages and an index.`);
