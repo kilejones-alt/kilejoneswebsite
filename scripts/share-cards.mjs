@@ -3,23 +3,36 @@
 const base = 'https://kilejones.com/';
 const images = {
   "home": "social-lab/home-de614305c4.gif",
-  "unlikely-zionists": "social-lab/unlikely-zionists-7e92ca5a0c.gif",
-  "unlikely-stories": "social-lab/unlikely-stories-c78c604669.gif",
-  "glossary": "social-lab/glossary-8c4bc7cbc7.gif",
+  "unlikely-zionists": "social-lab/unlikely-zionists-1aa4efe398.gif",
+  "unlikely-stories": "social-lab/unlikely-stories-99c8294850.gif",
+  "glossary": "social-lab/glossary-d6d41ed3d1.gif",
   "media-guests": "social-lab/media-guests-1f627c6452.gif",
-  "speaking": "social-lab/speaking-05001cf383.gif",
-  "the-left-arm": "social-lab/the-left-arm-3792cca04d.gif",
+  "speaking": "social-lab/speaking-9a7366d18e.gif",
+  "the-left-arm": "social-lab/the-left-arm-f0c8760800.gif",
   "contact": "social-lab/contact-9e4423f68a.gif"
 };
-const english = 'Kile Jones — Against Antizionism. The letters separate in 3D and reassemble, with .COM inside the O.';
-const hebrew = 'קייל ג׳ונס — נגד אנטי־ציונות. האותיות מתפרקות ומתחברות מחדש בתלת־ממד.';
+const sections = {
+  "unlikely-zionists": "Unlikely Zionists",
+  "unlikely-stories": "Unlikely Zionists",
+  "glossary": "Glossary",
+  "speaking": "Speaking",
+  "the-left-arm": "The Left Arm"
+};
+function imageAlt(palette, isHebrew) {
+  if (isHebrew) {
+    const label = palette === 'glossary' ? 'הגלוסר' : 'נגד אנטי־ציונות';
+    return 'קייל ג׳ונס — ' + label + '. האותיות מתפרקות ומתחברות מחדש בתלת־ממד.';
+  }
+  const label = sections[palette] ?? 'Against Antizionism';
+  return 'Kile Jones — ' + label + '. The letters separate in 3D and reassemble, with .COM inside the O.';
+}
 
 export function withShareCard(html, palette, target = '') {
   if (!Object.hasOwn(images, palette)) throw new Error('Unknown preview palette ' + palette);
   const end = html.indexOf('</head>');
   if (end === -1) throw new Error('Missing page head');
   let head = html.slice(0, end);
-  const alt = /<html[^>]+lang="he"/i.test(head) ? hebrew : english;
+  const alt = imageAlt(palette, /<html[^>]+lang="he"/i.test(head));
   const image = base + images[palette];
   const meta = (s, key) => [...s.matchAll(/<meta\b[^>]*>/gi)].map(m=>m[0])
     .find(t => t.includes('="'+key+'"'))?.match(/\bcontent="([^"]*)"/)?.[1];
