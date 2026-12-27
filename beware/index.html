@@ -264,13 +264,23 @@ for(const e of['copy','cut','paste','contextmenu','dragstart'])D.addEventListene
 
 /* ---------- the certificate as a picture ---------- */
 const canShare=()=>!!navigator.share;
-function drawCert(c,o,v='B'){const W=3300,H=2550,x=c.getContext('2d'),m=W/2;c.width=W;c.height=H;const ink=v==='B'?'#000':'#fff',ground=v==='B'?'#fff':'#000';x.fillStyle=ground;x.fillRect(0,0,W,H);x.fillStyle=x.strokeStyle=ink;x.textAlign='center';x.textBaseline='alphabetic';
- const put=(t,s,y,sp=0,max=2500)=>{do{x.font=`${s}px Hedvig,Georgia,serif`;x.letterSpacing=sp+'px';s-=4}while(x.measureText(t).width>max&&s>50);x.fillText(t,m+sp/2,y)};
- /* the seal: the name of the test set in a circle around the number */
- const ring=(t,s,R,cx,cy)=>{x.font=`${s}px Hedvig,Georgia,serif`;x.letterSpacing='0px';const w=[...t].map((q,i)=>x.measureText(t.slice(0,i+1)).width),T=w[w.length-1];[...t].forEach((q,i)=>{const mid=((i?w[i-1]:0)+w[i])/2,a=mid/T*2*Math.PI;x.save();x.translate(cx,cy);x.rotate(a-Math.PI*.5);x.translate(0,-R);x.fillText(q,0,0);x.restore()})};
- if(v==='B'){x.lineWidth=14;x.strokeRect(120,120,W-240,H-240);x.lineWidth=4;x.strokeRect(158,158,W-316,H-316)}
- put('Beware',190,500);put(o.name,350,1010);put('has been awarded the title of',92,1210);put(NAMES[o.level],230,1470);put(full(o.passed),84,1650);
- const cy=2060;ring('Beware: Antizionism! · Beware: Antizionism! · ',50,212,m,cy);x.textAlign='center';put('No.',56,cy-14);put(o.number,74,cy+62,4)}
+const ORD='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth twenty-first twenty-second twenty-third twenty-fourth twenty-fifth twenty-sixth twenty-seventh twenty-eighth twenty-ninth thirtieth thirty-first'.split(' ');
+/* set like a university diploma: small lines, wide capitals, a lot of empty paper, an engraved seal */
+function drawCert(c,o){const W=3300,H=2550,x=c.getContext('2d'),m=W/2;c.width=W;c.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=x.strokeStyle='#000';x.textBaseline='alphabetic';
+ const put=(t,s,y,sp=0,max=2300)=>{x.textAlign='left';let w;do{x.font=`${s}px Hedvig,Georgia,serif`;x.letterSpacing=sp+'px';w=x.measureText(t).width-sp;s-=2}while(w>max&&s>50);x.fillText(t,m-w/2,y)};
+ const d=new Date(o.passed);
+ put('BEWARE',216,560,78);
+ put('This is to certify that',64,800,3);
+ put(o.name,172,1055,4);
+ put('has been awarded the title of',64,1225,3);
+ put(NAMES[o.level].toUpperCase(),118,1430,44);
+ put(`on the ${ORD[d.getDate()-1]} day of ${d.toLocaleDateString('en-US',{month:'long'})}, ${d.getFullYear()}`,64,1590,3);
+ const cy=1985,R=212;x.save();x.translate(m,cy);x.beginPath();for(let i=0;i<=144;i++){const a=i/144*2*Math.PI,r=i%2?R:R-11;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.fill();
+ x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=4;for(const r of[R-24,R-82]){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}x.lineWidth=2;x.beginPath();x.arc(0,0,R-90,0,7);x.stroke();
+ const arc=(t,s,r,up,span)=>{x.font=`${s}px Hedvig,Georgia,serif`;x.letterSpacing='0px';x.textAlign='center';const w=[...t].map(q=>x.measureText(q).width),T=w.reduce((a,b)=>a+b,0),gap=(span*r-T)/(t.length-1);let at=-span*r/2;[...t].forEach((q,i)=>{const a=(at+w[i]/2)/r;at+=w[i]+gap;x.save();x.rotate(up?a:-a);x.translate(0,up?-r:r);x.fillText(q,0,0);x.restore()})};
+ arc('BEWARE',36,R-66,true,1.75);arc('ANTIZIONISM',36,R-41,false,2.5);for(const a of[-1,1]){x.beginPath();x.arc(a*(R-53),4,5,0,7);x.fill()}
+ x.font='176px Hedvig,Georgia,serif';x.textAlign='center';x.letterSpacing='0px';x.fillText('B',2,59);x.restore();x.fillStyle='#000';
+ put('No. '+o.number,42,2290,6)}
 async function certPicture(){await D.fonts.load('40px Hedvig');const c=D.createElement('canvas');drawCert(c,S.cert);
  return new File([await new Promise(r=>c.toBlob(r,'image/png'))],'beware-certificate.png',{type:'image/png'})}
 const pocket=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
