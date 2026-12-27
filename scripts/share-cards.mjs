@@ -2,14 +2,15 @@
 // Page titles, descriptions, canonical links and editorial images stay independent.
 const base = 'https://kilejones.com/';
 const images = {
+  "beware": "social-lab/beware-9f5dc83a49.gif",
   "home": "social-lab/home-de614305c4.gif",
-  "unlikely-zionists": "social-lab/unlikely-zionists-c3542d6830.gif",
+  "unlikely-zionists": "social-lab/unlikely-zionists-e58c2cceff.gif",
   "unlikely-stories": "social-lab/unlikely-stories-99c8294850.gif",
-  "glossary-home": "social-lab/glossary-683bfad9fa.gif",
+  "glossary-home": "social-lab/glossary-df734b8633.gif",
   "glossary": "social-lab/glossary-d6d41ed3d1.gif",
   "media-guests": "social-lab/media-guests-1f627c6452.gif",
-  "speaking": "social-lab/speaking-06db682208.gif",
-  "the-left-arm": "social-lab/the-left-arm-c44842cad1.gif",
+  "speaking": "social-lab/speaking-4c12a5fed4.gif",
+  "the-left-arm": "social-lab/the-left-arm-1503022def.gif",
   "contact": "social-lab/contact-9e4423f68a.gif"
 };
 const mainTitles = {
@@ -27,6 +28,7 @@ function imageAlt(palette, isHebrew) {
     const label = palette === 'glossary' ? 'הגלוסר' : 'נגד אנטי־ציונות';
     return 'קייל ג׳ונס — ' + label + '. האותיות מתפרקות ומתחברות מחדש בתלת־ממד.';
   }
+  if (palette === 'beware') return 'Beware. White letters separate in 3D and reassemble on black.';
   if (mainTitles[palette]) return mainTitles[palette] + ' The letters separate in 3D and reassemble.';
   const label = sections[palette] ?? 'Against Antizionism';
   return 'Kile Jones — ' + label + '. The letters separate in 3D and reassemble, with .COM inside the O.';
