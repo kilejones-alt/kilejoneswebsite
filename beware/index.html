@@ -371,11 +371,11 @@ function size(){W=innerWidth;H=innerHeight;crisp(false,true);
  const S=Math.max(54,Math.min(W*.155,H*.2,104)),T=G.title;lay={S,k:S/G.upm,th:(T.y1-T.y0)*S/G.upm}}
 function homePage(){const{S,k,th}=lay,T=G.title,cx=(T.x0+T.x1)/2,X=(T.x1-T.x0)/2*k,top=-th/2,N=G.name,ns=Math.max(17,S*.27),nk=ns/G.upm,nh=(N.y1-N.y0)*nk,nx=(N.x0+N.x1)/2,ny=top-S*.36-nh,b=X2.big,q=2*X/(b.x1-b.x0),bx=(b.x0+b.x1)/2;
  const put=(x,Y)=>[(x-cx)*k,top+(T.y1-Y)*k];
- lay.wx=X*1.12;lay.wy0=ny-10;lay.wy1=top+th+S*.2;
+ lay.wx=X*1.12;lay.nx=(N.x1-N.x0)/2*nk+16;lay.wy0=ny-12;lay.mid=(ny+nh+top)/2;lay.wy1=top+th+S*.2;
  const six=[0,1,2,3,4,5].map(i=>[top+th*i/6,top+th*(i+1)/6]);
  return page('home',[
-  {y:ny,h:nh,Z:(N.x1-N.x0)/2*nk,cx:0,cy:0,T:ns*.34,cut:13,hv:0,C:[],L:[[N.m,(x,Y)=>[(x-nx)*nk,ny+(N.y1-Y)*nk]]]},
-  {y:top,h:th,Z:X,cx:0,cy:0,T:S*.27,cut:44,hv:0,L:[],C:[{en:T.rows.map(m=>[m,put]),ru:[[b.m,(x,Y)=>[(x-bx)*q,top+(T.y1-Y)*k]]],name:'Beware→Угроза '+(q/k).toFixed(3)}]}],[[ny,ny+nh],...six])}
+  {y:ny,h:nh,who:1,Z:(N.x1-N.x0)/2*nk,cx:0,cy:0,T:ns*.34,cut:13,hv:0,C:[],L:[[N.m,(x,Y)=>[(x-nx)*nk,ny+(N.y1-Y)*nk]]]},
+  {who:2,y:top,h:th,Z:X,cx:0,cy:0,T:S*.27,cut:44,hv:0,L:[],C:[{en:T.rows.map(m=>[m,put]),ru:[[b.m,(x,Y)=>[(x-bx)*q,top+(T.y1-Y)*k]]],name:'Beware→Угроза '+(q/k).toFixed(3)}]}],[[ny,ny+nh],...six])}
 function condPage(){let s=W<600?15.5:18,air=1.3,B,gap,lead,cs,tot;const line=t=>wrap(t,s,Math.min(W-52,s*(W<600?22.5:34)));
  for(;;air>.8?air-=.1:s-=.5){lead=s*1.3;gap=s*air;B=G.cond.map(line);cs=s*1.1;const one1=(G.asc-G.desc)*s/G.upm;tot=B.reduce((a,l)=>a+one1+(l.length-1)*lead,0)+gap*5+gap*1.7+(G.asc-G.desc)*cs/G.upm;if(tot<=H-48||s<=10)break}
  let y=-tot/2;const used=new Set(),P=B.map(l=>{const b=text(l,s,lead,y,used);y+=b.h+gap;return b});y+=gap*.7;
@@ -424,8 +424,8 @@ const SLOW={T:4,hold:0},FAST={T:2.35,hold:.25},OPEN={T:3,hold:0};
 function draw(){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(U.u,W,H);gl.uniform3f(U.e,0,0,0);const now=rus();
  const bind=m=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)};
  const hov=(b,li)=>{gl.uniform1f(U.r,b.cx);gl.uniform4f(U.h,b.cy,size1(b),li*b.hv,b.T*.22*b.hv)};
- const still=(m,b,br)=>{bind(m);gl.uniform4f(U.a,1,0,0,0);gl.uniform2f(U.l,br,b.hv);gl.drawArrays(gl.TRIANGLES,0,b.hv>.002?m.all:m.caps)};
- const show=(p,br)=>{gl.uniform3f(U.v,0,0,0);let i=0;for(const b of p.B){hov(b,p.name==='home'?lay.S*.05:1.5);still(b.m,b,br);for(const c of b.C){const on=now&&now.w===i++;if(!on){still(c.en,b,br);continue}
+ const still=(m,b,br)=>{bind(m);gl.uniform4f(U.a,1,0,0,0);gl.uniform2f(U.l,br,b.hv);gl.drawArrays(gl.TRIANGLES,0,b.hv>.002&&!b.who?m.all:m.caps)};
+ const show=(p,br)=>{gl.uniform3f(U.v,0,0,0);let i=0;for(const b of p.B){hov(b,p.name==='home'?lay.S*.08:1.5);still(b.m,b,br);for(const c of b.C){const on=now&&now.w===i++;if(!on){still(c.en,b,br);continue}
    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);const f=x=>Math.pow(x,.6);if(now.v<1)still(c.en,b,f(1-now.v));if(now.v>0)still(c.ru,b,f(now.v));gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)}}};
  if(phase!=='turn'){if(cur.name==='cond'&&cur.sh){cracked(now);show({...cur,B:cur.B.filter(b=>!b.G)},1)}else show(cur,1);return}
  if(soft()){const x=R/tm.end*2;x<1?prev&&show(prev,1-x):show(cur,x-1);return}
@@ -456,7 +456,7 @@ function flight(){const F=Math.max(420,Math.min(W*1.2,1150)),g=1400/F,n=60,f=120
   gl.uniformMatrix3fv(V.m,false,[M[0],M[3],M[6],M[1],M[4],M[7],M[2],M[5],M[8]]);gl.drawArrays(gl.TRIANGLES,q.c,q.n)};
  const bind=p=>{gl.bindBuffer(gl.ARRAY_BUFFER,p.sh.m);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)};
  const solidW=p=>p.name==='home'&&SOLID?.16:9;
- if(prev&&m<1){bind(prev);gl.uniform1f(V.s,solidW(prev));const B=look(v3(0,0,1),0);for(const q of prev.sh.P){const b=q.b,sel=picked(prev,b);({e,eye,cam}=sel?late:main);const h=size1(b),lift=(prev.name==='home'?lay.S*.05:1.5)*b.hv,a=1+.42*(2*q.a-1),s=a*g,up=(q.r[2]-.5)*330*ss(e*1.7),k=sel?[(q.r[0]-.5)*3.4*brk,(q.r[1]-.5)*3.8*brk,(q.r[2]-.5)*.3*brk]:slip(q,prev.ct||0),o=Math.cos(k[2]),i=Math.sin(k[2]);piece(q,[(b.cx+(q.x-b.cx)*h+k[0])*s,(b.cy+(q.y-b.cy)*h-lift+k[1])*s+up,1400*a],s*h,k[2]?{r:[o,i,0],d:[-i,o,0],f:B.f}:B,sm(e*5))}({e,eye,cam}=main)}
+ if(prev&&m<1){bind(prev);gl.uniform1f(V.s,solidW(prev));const B=look(v3(0,0,1),0);for(const q of prev.sh.P){const b=q.b,sel=picked(prev,b);({e,eye,cam}=sel?late:main);const h=size1(b),lift=(prev.name==='home'?lay.S*.08:1.5)*b.hv,a=1+.42*(2*q.a-1),s=a*g,up=(q.r[2]-.5)*330*ss(e*1.7),k=sel?[(q.r[0]-.5)*3.4*brk,(q.r[1]-.5)*3.8*brk,(q.r[2]-.5)*.3*brk]:slip(q,prev.ct||0),o=Math.cos(k[2]),i=Math.sin(k[2]);piece(q,[(b.cx+(q.x-b.cx)*h+k[0])*s,(b.cy+(q.y-b.cy)*h-lift+k[1])*s+up,1400*a],s*h,k[2]?{r:[o,i,0],d:[-i,o,0],f:B.f}:B,sm(e*5))}({e,eye,cam}=main)}
  bind(cur);gl.uniform1f(V.s,solidW(cur));const B=look(plus(P2,E2,-1),0);
  for(const q of cur.sh.P){const a=1+.4*(2*q.a-1),s=a*g,x=cl((m*1.0-.16*q.r[1])/.84),ph=1.95*(1-(sm(x)*.35+.65*(1-Math.pow(1-sm(x),2)))),c=Math.cos(ph),n=Math.sin(ph),t=v=>[v[0]*c+v[2]*n,v[1],-v[0]*n+v[2]*c];
   let w=plus(plus(plus(E2,B.r,q.x*s),B.d,q.y*s+(q.r[2]-.5)*300*sm((1-m)*1.6)),B.f,1400*a);w=plus(P1,t(plus(w,P1,-1)));piece(q,w,s,{r:t(B.r),d:t(B.d),f:t(B.f)},sm((1-m)*3.5))}
@@ -478,7 +478,7 @@ function step(dt){let busy=false;if(!cur)return false;
   if(cur.name==='cond'&&cur.sh&&clock<FULL+.2)busy=true;
   if(cur.until<1e18){const q=Math.ceil((cur.until-Date.now())/1000);if(q!==tock2){tock2=q;refresh();busy=true}}
   if(cur.name==='quiz'){const left=Math.max(0,cur.s-Math.floor(clock));if(left!==shown){timeE.textContent=left;if(shown<0)tock(true);shown=left}if(clock>=cur.s){leave(-1);busy=true}}}
- const lit=(b,p)=>p===cur?(phase==='hold'?+(b.n>=0&&b.n===held):phase!=='rest'?0:p.name==='home'?wT:p.name==='cond'?(b.n===0?gT:0):b.n>=0&&b.n===aT?1:0):p.name==='quiz'&&b.n>=0&&b.n===tm.pick?1:0;
+ const lit=(b,p)=>p===cur?(phase==='hold'?+(b.n>=0&&b.n===held):phase!=='rest'?0:p.name==='home'?+!!(wT&b.who):p.name==='cond'?(b.n===0?gT:0):b.n>=0&&b.n===aT?1:0):p.name==='quiz'&&b.n>=0&&b.n===tm.pick?1:0;
  const down=(b,p)=>b.n>=0&&(p===cur?phase==='hold'?b.n===held:phase==='rest'&&b.n===pT:p.name==='quiz'?picked(p,b):b.n===held);
  for(const p of[prev,cur])if(p)for(const b of p.B){const t=lit(b,p),d=t-b.hv;if(Math.abs(d)>.002){b.hv+=d*Math.min(1,dt*9);busy=true}else b.hv=t;
   const k=+!!down(b,p),j=k-(b.pk||0);if(Math.abs(j)>.004){b.pk=(b.pk||0)+j*Math.min(1,dt*(k?26:12));busy=true}else b.pk=k}
@@ -492,8 +492,9 @@ openB.onclick=()=>{if(phase!=='rest')return;held=-1;openB.hidden=true;turnTo('co
 go.onpointerdown=()=>pT=0;go.onpointerup=go.onpointerleave=go.onpointercancel=()=>pT=-1;
 go.onclick=()=>{if(phase!=='rest')return;gT=0;held=0;cond.hidden=true;toLevels()};
 const fine=matchMedia('(hover:hover) and (pointer:fine)');
-const over=e=>{const x=e.clientX-W/2,y=e.clientY-H/2;wT=Math.abs(x)<lay.wx&&y>lay.wy0&&y<lay.wy1?1:0;const r=go.getBoundingClientRect();gT=!cond.hidden&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom?1:0};
-go.onfocus=()=>{if(kb)gT=1};go.onblur=()=>gT=0;openB.onfocus=()=>{if(kb)wT=1};openB.onblur=()=>wT=0;
+const over=e=>{const x=e.clientX-W/2,y=e.clientY-H/2;/* his name and Beware rise one at a time: 1 the name, 2 the word */
+ wT=y>lay.wy0&&y<=lay.mid&&Math.abs(x)<lay.nx?1:y>lay.mid&&y<lay.wy1&&Math.abs(x)<lay.wx?2:0;const r=go.getBoundingClientRect();gT=!cond.hidden&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom?1:0};
+go.onfocus=()=>{if(kb)gT=1};go.onblur=()=>gT=0;openB.onfocus=()=>{if(kb)wT=3};openB.onblur=()=>wT=0;
 addEventListener('pointerdown',over);addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')wT=gT=0});addEventListener('pointercancel',()=>wT=gT=0);
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!fine.matches)return;over(e);if(e.pointerType!=='mouse'||!fine.matches)return;mx=e.clientX;my=e.clientY;dot.style.opacity=1;dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
 document.documentElement.addEventListener('pointerleave',()=>{dot.style.opacity=0;mx=-1;wT=gT=0});
