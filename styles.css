@@ -315,3 +315,7 @@ body{overflow:hidden;background:var(--paper)}
 .book-feature{grid-template-columns:minmax(0,1fr);max-width:calc(100vw - 26px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
 .book-feature>*{min-width:0;max-width:100%}
 @media(max-height:580px){.book-feature{width:150px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}.book-feature-cover{width:min(96px,calc((100svh - 90px) * .8));margin-left:auto}.book-feature-pill{min-height:34px;padding-inline:5px;font-size:10px;margin:-16px 0 0}}
+/* the two buttons under the name, side by side */
+.home-pills{position:absolute;z-index:12;left:var(--mark-left,4.5vw);top:calc(var(--mark-bottom,70vh) + clamp(18px,3vh,36px));display:flex;gap:10px}
+.home-pills .substack-pill{position:static}
+@media(max-width:700px){.home-pills{top:calc(var(--mark-bottom,40vh) + 10px);gap:8px}}
