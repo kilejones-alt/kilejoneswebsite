@@ -51,7 +51,7 @@ for(const path of output){
     const html = texts.get(path);
     const alias = html.match(/<meta\b[^>]*content="0;\s*url=([^"]+)"[^>]*>/i)?.[1];
     const source = alias ? texts.get(alias.split(/[?#]/)[0]) : '';
-    const palette = path === 'privacy.html' ? 'contact' : 'glossary';
+    const palette = path === 'index.html' ? 'glossary-home' : path === 'privacy.html' ? 'contact' : 'glossary';
     writeFileSync(target, withShareCard(html, palette, source));
   } else if(texts.has(path))writeFileSync(target,texts.get(path));
   else copyFileSync(resolve(src,path),target);

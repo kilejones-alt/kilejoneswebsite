@@ -3,26 +3,31 @@
 const base = 'https://kilejones.com/';
 const images = {
   "home": "social-lab/home-de614305c4.gif",
-  "unlikely-zionists": "social-lab/unlikely-zionists-1aa4efe398.gif",
+  "unlikely-zionists": "social-lab/unlikely-zionists-c3542d6830.gif",
   "unlikely-stories": "social-lab/unlikely-stories-99c8294850.gif",
+  "glossary-home": "social-lab/glossary-683bfad9fa.gif",
   "glossary": "social-lab/glossary-d6d41ed3d1.gif",
   "media-guests": "social-lab/media-guests-1f627c6452.gif",
-  "speaking": "social-lab/speaking-9a7366d18e.gif",
-  "the-left-arm": "social-lab/the-left-arm-f0c8760800.gif",
+  "speaking": "social-lab/speaking-06db682208.gif",
+  "the-left-arm": "social-lab/the-left-arm-c44842cad1.gif",
   "contact": "social-lab/contact-9e4423f68a.gif"
 };
+const mainTitles = {
+  "unlikely-zionists": "Unlikely Zionists — That was unexpected.",
+  "glossary-home": "Antizionism Glossary.",
+  "the-left-arm": "The Left Arm.",
+  "speaking": "Kile Jones — Speaking."
+};
 const sections = {
-  "unlikely-zionists": "Unlikely Zionists",
   "unlikely-stories": "Unlikely Zionists",
-  "glossary": "Glossary",
-  "speaking": "Speaking",
-  "the-left-arm": "The Left Arm"
+  "glossary": "Glossary"
 };
 function imageAlt(palette, isHebrew) {
   if (isHebrew) {
     const label = palette === 'glossary' ? 'הגלוסר' : 'נגד אנטי־ציונות';
     return 'קייל ג׳ונס — ' + label + '. האותיות מתפרקות ומתחברות מחדש בתלת־ממד.';
   }
+  if (mainTitles[palette]) return mainTitles[palette] + ' The letters separate in 3D and reassemble.';
   const label = sections[palette] ?? 'Against Antizionism';
   return 'Kile Jones — ' + label + '. The letters separate in 3D and reassemble, with .COM inside the O.';
 }
