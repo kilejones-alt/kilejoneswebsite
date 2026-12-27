@@ -44,7 +44,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;bo
 #time{position:absolute;left:0;right:0;text-align:center;visibility:hidden}
 #scr{position:fixed;inset:0;outline:none}
 #scr button,#scr a{position:absolute;display:block;color:inherit;outline:none}
-#scr input{position:absolute;left:0;width:100%;padding:0 20px;margin:0;border:0;border-radius:0;outline:none;background:none;color:#fff;caret-color:#fff;font-family:inherit;text-align:center;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#scr label{position:absolute}
+#scr .grow{position:absolute;background:#fff;pointer-events:none;transition:width .16s ease-out,left .16s ease-out}
+#scr .blink{position:absolute;width:1.5px;height:22px;background:#fff;pointer-events:none;animation:blink 1.06s steps(1) infinite}
+#scr input:focus~.blink{display:none}
+@keyframes blink{50%{opacity:0}}
+#scr input{position:absolute;left:0;width:100%;padding:0 12px;box-sizing:border-box;margin:0;border:0;border-radius:0;outline:none;background:none;color:#fff;caret-color:#fff;font-family:inherit;text-align:center;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
 #scr input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 99px #000 inset;caret-color:#fff}
 #scr .over{position:absolute;left:0;right:0;margin:0;text-align:center;white-space:nowrap;pointer-events:none}
 #warn{position:fixed;left:0;right:0;margin:0;text-align:center;pointer-events:none}
@@ -60,9 +65,9 @@ button:focus-visible,#scr a:focus-visible{outline:1px solid #fff;outline-offset:
 .flat #open span{position:static;width:auto;height:auto;clip-path:none;white-space:pre-line;font-size:56px;line-height:1.1}
 .flat #open small{display:block;font-size:18px}
 .flat #cond{position:static;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:32px;padding:32px 24px;text-align:center}
-.flat #cond ol,.flat #go,.flat #go span,.flat #scr div,.flat #scr button,.flat #scr a,.flat #scr span,.flat #scr input,.flat #quiz h2,.flat #quiz button,.flat #quiz button span{position:static!important;width:auto!important;height:auto!important;clip-path:none;white-space:normal}
+.flat #cond ol,.flat #go,.flat #go span,.flat #scr div,.flat #scr button,.flat #scr a,.flat #scr span,.flat #scr input,.flat #scr label,.flat #quiz h2,.flat #quiz button,.flat #quiz button span{position:static!important;width:auto!important;height:auto!important;clip-path:none;white-space:normal}
 .flat #scr,.flat #quiz{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;padding:24px;text-align:center;font-size:18px}.flat #quiz h2{font:inherit;font-size:22px;margin:0;max-width:640px}.flat #scr div{max-width:640px}
-.flat #scr input::placeholder{color:#fff;opacity:1}
+.flat #scr input{border-bottom:1px solid #fff;padding:12px}
 .flat #cond ol{list-style:none;margin:0;padding:0;max-width:640px;font-size:17px;line-height:1.4}.flat li{margin:0 0 20px}
 </style>
 </head>
@@ -192,52 +197,68 @@ const plainer=s=>[...s.normalize('NFC')].map(c=>c===' '||X2.ch[c]?c:c.normalize(
 const drawn=s=>[...s].every(c=>c===' '||X2.ch[c]);
 
 /* rows: t text, z size (1 = the page's own), g space above it (in lines), do = what a tap does, ru = may turn Russian, still = no wrap */
+const EVEN=1.9;
 const SCREENS={
  levels(){const r=[];for(const l of Object.keys(NAMES)){const v=S.levels&&S.levels[l];if(l!=='advocate'&&!v)continue;const u=until(l),wait=u>Date.now();
-   r.push({t:`${NAMES[l]}: ${SECS[l]} seconds per question.`,g:r.length?2.6:0,ru:1});
-   if(v&&v.passed)r.push({t:'Certificate',z:1.1,g:1.35,do:()=>showCert(l)});else if(wait)r.push({t:again(u),g:1.15,until:u});else r.push({t:'Begin',z:1.1,g:1.35,do:()=>begin(l)})}
-  r.push({t:'Hall of Champions',z:1.1,g:3,do:()=>showHall()});return r},
- signin(){const f=(k,l,type)=>({field:k,type,label:l,t:S.out?S[k]:S[k]?'':l,ru:0});
-  return[f('email','Your email','email'),{...f('name','Your name, as it should appear on your certificate','text'),g:1.5},{t:'If you pass Champion, your name appears in the Hall of Champions.',g:1.5,ru:1},{t:'Continue',z:1.1,g:2.2,do:signIn}]},
- camera:()=>[{t:'Turn on your camera and microphone to begin.',ru:1},{t:'Turn on',z:1.1,g:1.9,do:turnOn},{t:'Return',z:1.1,g:1.3,do:toLevels}],
- denied:()=>[{t:'The test can’t begin without your camera and microphone.',ru:1},{t:'Try again',z:1.1,g:1.9,do:turnOn},{t:'Return',z:1.1,g:1.3,do:toLevels}],
- ready:()=>[{t:NAMES[S.level],z:1.7},{t:`10 questions. ${SECS[S.level]} seconds each.`,g:1.1,ru:1},{t:'Your camera and microphone are on. Nothing is recorded.',g:1.1,ru:1},{t:'Start',z:1.25,g:2,do:startSitting},{t:'Return',z:1.1,g:1.3,do:toLevels}],
+   r.push({t:`${NAMES[l]}: ${SECS[l]} seconds per question.`,g:r.length?EVEN:0,ru:1});
+   if(v&&v.passed)r.push({t:'Certificate',z:1.1,g:EVEN,do:()=>showCert(l)});else if(wait)r.push({t:again(u),g:EVEN,until:u});else r.push({t:'Begin',z:1.1,g:EVEN,do:()=>begin(l)})}
+  r.push({t:'Hall of Champions',z:1.1,g:EVEN,do:()=>showHall()});return r},
+ signin(){const f=(k,l,type,g)=>[{t:l,to:k,g},{field:k,type,label:l,t:S.out?S[k].trim():'',g:.3}];
+  return[...f('email','Your email','email',0),...f('name','Your name, as it should appear on your certificate','text',1.6),{t:'If you pass Champion, your name appears in the Hall of Champions.',g:1.7,ru:1},{t:'Continue',z:1.1,g:EVEN,do:signIn}]},
+ camera:()=>[{t:'Turn on your camera and microphone to begin.',ru:1},{t:'Turn on',z:1.1,g:EVEN,do:turnOn},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
+ denied:()=>[{t:'The test can’t begin without your camera and microphone.',ru:1},{t:'Try again',z:1.1,g:EVEN,do:turnOn},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
+ ready:()=>[{t:NAMES[S.level],z:1.7},{t:`10 questions. ${SECS[S.level]} seconds each.`,g:1.1,ru:1},{t:'Your camera and microphone are on. Nothing is recorded.',g:1.1,ru:1},{t:'Start',z:1.25,g:EVEN,do:startSitting},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
  result(){const r=S.res,o=[];if(r.reason)o.push({t:r.reason,z:1.35,ru:1});else o.push({t:`${r.score} of 10.`,z:1.9},{t:r.passed?'Passed.':'Not yet.',z:1.35,g:.7,ru:1});
   if(r.passed)return[...o,{t:'Certificate',z:1.1,g:2.2,do:()=>showCert(S.level)},{t:'Challenge a friend',z:1.1,g:1.3,do:challenge,stay:1},{t:'Return',z:1.1,g:1.3,do:()=>S.won?to('last'):toLevels()}];
-  const u=until(S.level);o.push(u>Date.now()?{t:again(u),g:1.8,until:u}:{t:'Try again',z:1.1,g:1.8,do:()=>begin(S.level)});return[...o,{t:'Return',z:1.1,g:1.5,do:()=>to('last')}]},
+  const u=until(S.level);o.push(u>Date.now()?{t:again(u),g:EVEN,until:u}:{t:'Try again',z:1.1,g:EVEN,do:()=>begin(S.level)});return[...o,{t:'Return',z:1.1,g:EVEN,do:()=>to('last')}]},
  cert(){const c=S.cert;return[{t:'Beware',z:1.5},{t:c.name,z:2.4,g:1.2},{t:'has been awarded the title of',g:1},{t:NAMES[c.level],z:1.7,g:.7},{t:full(c.passed),g:1.1},{t:'No. '+c.number,g:.75},
   {t:'Save',z:1.1,g:2.2,do:saveCert,stay:1},...(canShare()?[{t:'Share',z:1.1,g:1.3,do:shareCert,stay:1}]:[]),{t:'Return',z:1.1,g:1.3,do:()=>S.won?to('last'):toLevels()}]},
  check(){const c=S.check;return[{t:c.valid?`Valid. ${c.name} passed ${NAMES[c.level]} on ${full(c.passed)}.`:'No certificate has this number.',z:1.15},{t:'Return',z:1.1,g:2.2,do:()=>to('home')}]},
  hall(){const n=Math.max(3,Math.floor((H-230)/30)),L=S.hall;S.top=Math.max(0,Math.min(S.top,L.length-n));
   return[{t:'Hall of Champions',z:1.5},...(L.length?L.slice(S.top,S.top+n).map((p,i)=>({t:`${p.name}, ${month(p.at)}`,g:i?.5:1.6})):[]),{t:'Return',z:1.1,g:2.2,do:toLevels}]},
  last:()=>[{t:'Beware: Antizionism!',z:1.9},{t:'A Kile Jones creation',g:1.5},{pre:'Follow me at',t:'Inverted World',g:1.3,href:'https://kilejones.substack.com',stay:1},{t:'kilejones.com',z:1.1,g:1.3,href:'https://kilejones.com/',stay:1},S.won?{t:'Hall of Champions',z:1.1,g:2.2,do:()=>{S.won=false;showHall()}}:{t:'Return',z:1.1,g:2.2,do:()=>to('home')}],
- offline:()=>[{t:'No connection.',z:1.15,ru:1},{t:'Try again',z:1.1,g:1.9,do:()=>S.retry()},{t:'Return',z:1.1,g:1.3,do:toLevels}],
+ offline:()=>[{t:'No connection.',z:1.15,ru:1},{t:'Try again',z:1.1,g:EVEN,do:()=>S.retry()},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
 };
 const scr=$('#scr'),said=$('#scr div');
-function screenPage(name){const rows=SCREENS[name]();let s=W<600?16:18,P,tot;const hh=z=>(G.asc-G.desc)*z/G.upm;
- for(;;s-=.5){tot=0;P=rows.map((r,i)=>{const z=s*(r.z||1),src=plainer(r.field&&!r.t?r.label:r.t),ok=drawn(src);let q=z,L=ok?wrap(src,q,Math.min(W-40,s*(W<600?22.5:34)*Math.max(1,(r.z||1)*.85))):one('X',q);
-   if(ok)while(q>9&&L.some(l=>l.x>W-28)){q*=.94;L=r.field||L.length===1?one(src,q):wrap(src,q,W-40)}
-   if(r.field&&L.length>1&&!r.t)L=[L[0]];const gap=(r.g||0)*s,h=hh(q)+(L.length-1)*q*1.3;tot+=gap+h;return{r,L,q,gap,h,ok,blank:!r.t||!ok}});if(tot<=H-56||s<=10)break}
+/* a place to type: a small white line that grows with the typing, never a box. It is drawn like the letters, so it flies in and breaks apart with them;
+   while the page is still, the same line in the same place does the growing. */
+const BOXH=40,SMALL=40,pen=document.createElement('canvas').getContext('2d');/* whole numbers, so both lines land on exactly the same dots */
+/* where the browser itself sets words inside the field: asked from the browser, so the drawn words land exactly there */
+const sits=q=>{const a=G.asc*q/G.upm;pen.font=`${q}px Hedvig,Georgia,serif`;const m=pen.measureText('A'),A=Math.round(m.fontBoundingBoxAscent||a),D=Math.round(m.fontBoundingBoxDescent||-G.desc*q/G.upm);return Math.floor((BOXH-A-D)/2)+A-a};
+const long=(t,q,most)=>{if(!t)return SMALL;pen.font=`${q}px Hedvig,Georgia,serif`;return Math.min(most,Math.max(SMALL,pen.measureText(t).width+10))};
+function rule(w,y){const t=1,x=Math.round(W/2-w/2)-W/2,y0=Math.round(H/2+y+BOXH)-H/2-t,n=Math.max(2,Math.round(w/20)),m={v:[],i:[],e:[]};
+ for(let i=0;i<=n;i++){const X=x-2*x*i/n;m.v.push(X,y0,X,y0+t)}for(let i=0;i<n;i++){const a=i*2;m.i.push(a,a+2,a+1,a+2,a+3,a+1);m.e.push(a,a+2,a+3,a+1)}m.e.push(1,0,n*2,n*2+1);
+ return{y,h:BOXH,Z:w/2,cx:0,cy:y0,T:5,cut:Math.max(2,Math.round(w/32)),hv:0,C:[],L:[[m,(X,Y)=>[X,Y]]],box:[[y,y+BOXH]]}}
+/* the growing lines, and a blinking cursor on the first empty one until the person taps it and their own cursor takes over */
+const blink=document.createElement('i'),grow={email:document.createElement('i'),name:document.createElement('i')};blink.className='blink';for(const k in grow)grow[k].className='grow';for(const e of[blink,grow.email,grow.name])e.setAttribute('aria-hidden','true');
+function wink(){for(const k in grow){const e=fields[k],g=grow[k];if(!e||FLAT){g.remove();continue}const w=long(e.value,parseFloat(e.style.fontSize),e.offsetWidth||270),l=Math.round(W/2-w/2);if(!g.isConnected)scr.append(g);Object.assign(g.style,{left:l+'px',width:W-2*l+'px',top:Math.round(H/2+e.line)+'px',height:'1px'})}
+ const k=['email','name'].find(k=>fields[k]&&!fields[k].value);if(!k||FLAT)return blink.remove();const e=fields[k];Object.assign(blink.style,{left:W/2-.75+'px',top:parseFloat(e.style.top)+BOXH/2-11+'px'});if(!blink.isConnected||blink.nextElementSibling)scr.append(blink)}
+function screenPage(name){const rows=SCREENS[name]();let s=W<600?16:18,P,tot;const wide=Math.min(W-48,W<600?310:360);const hh=z=>(G.asc-G.desc)*z/G.upm;
+ for(;;s-=.5){tot=0;P=rows.map((r,i)=>{const z=s*(r.z||1),src=plainer(r.t||''),ok=drawn(src);let q=z,L=ok?wrap(src,q,Math.min(W-40,s*(W<600?22.5:34)*Math.max(1,(r.z||1)*.85))):one('X',q);
+   if(ok)while(q>9&&L.some(l=>l.x>(r.field?wide-24:W-28))){q*=.94;L=r.field||L.length===1?one(src,q):wrap(src,q,W-40)}
+   if(r.field&&L.length>1)L=one(src,q);const gap=(r.g||0)*s,h=r.field?BOXH:hh(q)+(L.length-1)*q*1.3;tot+=gap+h;return{r,L,q,gap,h,ok,blank:!r.t||!ok}});if(tot<=H-56||s<=10)break}
  let y=-tot/2,n=0;const used=new Set(),B=[],box=[],acts=[],html=[];
  for(const p of P){y+=p.gap;
   /* words on the same line that are not part of the link stay put when it is touched */
   if(p.r.pre){const a=one(p.r.pre,p.q),c=G.space*p.q/G.upm;a[0].dx=-(p.L[0].x+c)/2;p.L[0].dx=(a[0].x+c)/2;p.L[0].px=p.L[0].dx-p.L[0].x/2;const e=text(a,p.q,0,y,null);e.src=null;B.push(e)}
-  const b=text(p.blank?[{w:[],x:0}]:p.L,p.q,p.q*1.3,y,p.r.ru&&!p.blank?used:null),wide=p.blank?0:b.Z;b.src=null;if(p.r.do||p.r.href){b.n=n++;acts.push({r:p.r,b,Z:wide,dx:p.L[0].dx||0})}
-  if(p.r.field)html.push({r:p.r,b,q:p.q});if(!p.ok&&p.r.t)html.push({r:p.r,b,q:p.q,over:1});B.push(b);box.push(...b.box);y+=p.h}
+  if(p.r.field){y=Math.round(H/2+y)-H/2;const o=rule(S.out?long(p.r.t,p.q,wide):SMALL,y);o.src=null;B.push(o);box.push(...o.box);p.line=o.cy}
+  const b=text(p.blank?[{w:[],x:0}]:p.L,p.q,p.q*1.3,p.r.field?y+sits(p.q):y,p.r.ru&&!p.blank?used:null),half=p.blank?0:b.Z;b.src=null;if(p.r.do||p.r.href){b.n=n++;acts.push({r:p.r,b,Z:half,dx:p.L[0].dx||0})}
+  if(p.r.field||p.r.to)html.push({r:p.r,b,q:p.q,wide,line:p.line});if(!p.ok&&p.r.t)html.push({r:p.r,b,q:p.q,over:1});B.push(b);if(!p.r.field)box.push(...b.box);y+=p.h}
  const ends=[];acts.forEach((a,i)=>{const o=acts[i-1],t=o?Math.max(a.b.y-26,(o.b.y+o.b.h+a.b.y)/2):a.b.y-26;a.top=t;if(o)o.bot=Math.min(o.b.y+o.b.h+26,(o.b.y+o.b.h+a.b.y)/2);a.bot=a.b.y+a.b.h+26});
  return page(name,B,box,{scr:1,acts,html,rows,until:Math.min(...rows.map(r=>r.until||1e18))})}
 /* the real words, fields and buttons, laid exactly over the drawn ones */
 let made=[],fields={};
-function lay2(p,fresh){if(!p.scr)return;said.textContent=p.rows.filter(r=>r.pre||!r.do&&!r.href&&!r.field&&r.t).map(r=>r.pre||r.t).join(' ');
+function lay2(p,fresh){if(!p.scr)return;said.textContent=p.rows.filter(r=>r.pre||!r.do&&!r.href&&!r.field&&!r.to&&r.t).map(r=>r.pre||r.t).join(' ');
  const same=!fresh&&made.length===p.acts.length;if(!same){made.forEach(e=>e.remove());made=[]}
  p.acts.forEach((a,i)=>{let e=made[i];if(!e){e=document.createElement(a.r.href?'a':'button');e.append(document.createElement('span'));if(a.r.href){e.target='_blank';e.rel='noopener'}made[i]=e;scr.append(e);touch(e,i)}
   if(a.r.href)e.href=a.r.href;
   e.firstChild.textContent=(FLAT&&a.r.pre?a.r.pre+' ':'')+a.r.t;e.onclick=ev=>act(i,ev);const w=Math.max(a.Z*2+56,130);Object.assign(e.style,{left:W/2+a.dx-w/2+'px',width:Math.min(w,W)+'px',top:H/2+a.top+'px',height:a.bot-a.top+'px'})});
- const had=fields;fields={};scr.querySelectorAll('.over').forEach(e=>e.remove());
- for(const f of p.html){let e;if(f.over){e=document.createElement('p');e.className='over';e.textContent=f.r.t;e.setAttribute('aria-hidden','true')}else{const k=f.r.field;e=had[k];if(!e){e=document.createElement('input');e.type=f.r.type;e.name=k;e.autocomplete=k;e.maxLength=k==='email'?254:60;e.setAttribute('aria-label',f.r.label);if(FLAT)e.placeholder=f.r.label;e.spellcheck=false;e.autocapitalize=k==='email'?'none':'words';e.enterKeyHint=k==='email'?'next':'done';
-    e.oninput=()=>{const was=!!S[k];S[k]=e.value;if(was!==!!e.value)refresh()};e.onkeydown=ev=>{if(ev.key!=='Enter')return;ev.preventDefault();k==='email'?fields.name.focus():signIn()}}e.value=S[k];fields[k]=e;if(!e.isConnected)scr.insertBefore(e,made[0]||null)}
-  const hh=f.b.h+18;Object.assign(e.style,{top:H/2+f.b.cy-hh/2+'px',height:hh+'px',lineHeight:hh+'px',fontSize:Math.max(f.over?0:16,f.q)+'px'});if(f.over&&f.b)scr.append(e)}
- for(const k in had)if(!fields[k])had[k].remove()}
+ const had=fields;fields={};scr.querySelectorAll('.over,label').forEach(e=>e.remove());
+ for(const f of p.html){let e;if(f.r.to&&!f.over){e=document.createElement('label');e.htmlFor='f-'+f.r.to;e.setAttribute('aria-hidden','true');if(FLAT)e.textContent=f.r.t;Object.assign(e.style,{left:W/2-f.wide/2+'px',width:f.wide+'px',top:H/2+f.b.y-10+'px',height:f.b.h+20+'px'});scr.insertBefore(e,made[0]||null);continue}
+  if(f.over){e=document.createElement('p');e.className='over';e.textContent=f.r.t;e.setAttribute('aria-hidden','true')}else{const k=f.r.field;e=had[k];if(!e){e=document.createElement('input');e.type=f.r.type;e.name=k;e.id='f-'+k;e.autocomplete=k;e.maxLength=k==='email'?254:60;e.setAttribute('aria-label',f.r.label);e.spellcheck=false;e.autocapitalize=k==='email'?'none':'words';e.enterKeyHint=k==='email'?'next':'done';
+    e.oninput=()=>{S[k]=e.value;wink()};e.onkeydown=ev=>{if(ev.key!=='Enter')return;ev.preventDefault();k==='email'?fields.name.focus():signIn()}}e.value=S[k];fields[k]=e;if(!e.isConnected)scr.insertBefore(e,made[0]||null)}
+  const hh=f.over?f.b.h+18:BOXH;if(!f.over)e.line=f.line,Object.assign(e.style,{left:W/2-f.wide/2+'px',width:f.wide+'px'});Object.assign(e.style,{top:(f.over?H/2+f.b.cy-hh/2:H/2+f.line-BOXH+1)+'px',height:hh+'px',lineHeight:hh+'px',fontSize:Math.max(f.over?0:16,f.q)+'px'});if(f.over&&f.b)scr.append(e)}
+ for(const k in had)if(!fields[k])had[k].remove();wink()}
 /* the same page again with something changed: a second gone by, a letter typed */
 function refresh(){if(!cur||!cur.scr)return;const o=cur;cur=screenPage(o.name);cur.B.forEach(b=>{const q=b.n>=0&&o.B.find(x=>x.n===b.n);if(q){b.hv=q.hv;b.pk=q.pk}});if(phase==='turn'){if(!soft())cur.sh=shards(cur)}else lay2(cur);if(ev.some(e=>e.w>=cur.words))ev=[];free(o);run=true}
 function act(i,e){if(phase!=='rest'||!cur.scr)return;const r=cur.acts[i].r;if(r.stay){r.do&&r.do(e);return}held=i;r.do(e)}
@@ -329,9 +350,11 @@ addEventListener('keydown',e=>{if(e.key==='ArrowDown')roll(30);if(e.key==='Arrow
 /* ---------- camera and microphone ----------
    Everything here happens on the person's own device. No picture or sound is kept, recorded or sent anywhere. */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/',FACE=CDN+'tasks-vision@1.5.0/',MODEL='https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
-const SAY={device:'Turn your camera and microphone back on.',face:'Stay in view.',voice:'Quiet, please.'},WAIT={device:8,face:5,voice:3};
+const SAY={device:'Turn your camera and microphone back on.',face:'Stay in view.',voice:'Quiet, please.'},WAIT={device:8,face:10,voice:3};
+/* Out of view: five seconds in a row before the one warning, then ten seconds in a row before it ends the test. */
+const LOST=5000,GONE=10000;
 const warnE=$('#warn'),warn=t=>{if(warnE.textContent!==t)warnE.textContent=t};
-const eyes=(()=>{let stream=null,video=null,ctx=null,ear=null,buf=null,finder=null,loading=null,timer=0,floor=-60,loud=0,quietAt=0,gone=0,off=0,warned=null,grace=0,asking=false,begun=false,lastFace=0,seen=1;
+const eyes=(()=>{let stream=null,video=null,ctx=null,ear=null,buf=null,finder=null,loading=null,timer=0,floor=-60,loud=0,quietAt=0,gone=0,off=0,warned=null,grace=0,asking=false,begun=false,lastFace=0,seen=1,sheet=null,tick=-1;
  const want={video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:15}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}};
  const live=()=>!!stream&&['getVideoTracks','getAudioTracks'].every(k=>{const t=stream[k]();return t.length&&t.every(x=>x.readyState==='live'&&x.enabled&&!x.muted)});
  const drop=()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;if(video){video.srcObject=null;video.remove();video=null}if(ear)ear=null};
@@ -341,15 +364,21 @@ const eyes=(()=>{let stream=null,video=null,ctx=null,ear=null,buf=null,finder=nu
   try{const src=ctx.createMediaStreamSource(s),lo=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter();lo.type='highpass';lo.frequency.value=180;hi.type='lowpass';hi.frequency.value=3600;ear=ctx.createAnalyser();ear.fftSize=2048;buf=new Float32Array(2048);src.connect(lo);lo.connect(hi);hi.connect(ear)}catch{ear=null}
   floor=-60;loading=loading||load();if(!timer)timer=setInterval(look,100);return true}
  /* if the face finder cannot be fetched, the rest of the watch goes on without it */
- async function load(){try{const m=await import(FACE+'vision_bundle.mjs'),w=await m.FilesetResolver.forVisionTasks(FACE+'wasm');finder=await m.FaceDetector.createFromOptions(w,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',minDetectionConfidence:.5})}catch(e){finder=null;loading=null}}
+ async function load(){try{const m=await import(FACE+'vision_bundle.mjs'),w=await m.FilesetResolver.forVisionTasks(FACE+'wasm');finder=await m.FaceDetector.createFromOptions(w,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',minDetectionConfidence:.1})}catch(e){finder=null;loading=null}}
  function hear(){if(!ear)return false;ear.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;const d=10*Math.log10(e/buf.length+1e-12);floor+=(d-floor)*(d<floor?.25:.012);floor=Math.max(-85,floor);
   loud=Math.max(0,loud+(d>Math.max(floor+14,-46)?100:-70));return loud>=1000}
- /* how many faces: looked at a little over twice a second */
- function faces(t){if(!finder||!video||video.readyState<2)return 1;if(t-lastFace<(phase==='turn'?1000:420))return seen;lastFace=t;try{seen=finder.detectForVideo(video,t).detections.length}catch{}return seen}
+ /* is a head in the picture? Looked at a little over twice a second. His rule: any part of a head, anywhere, is fine, so even a faint match counts, and
+    so do two people. A head cut off by the edge of the picture (a phone held low) is easily missed, so the picture is first given a wide border made of
+    its own edges. If the picture stands still or the finder fails, nobody is blamed. */
+ const RIM=.3;
+ function framed(){const k=200/Math.max(video.videoWidth,video.videoHeight),w=Math.round(video.videoWidth*k),h=Math.round(video.videoHeight*k),a=Math.round(w*RIM),e=Math.round(h*RIM);if(!sheet)sheet=document.createElement('canvas');
+  if(sheet.width!==w+2*a||sheet.height!==h+2*e){sheet.width=w+2*a;sheet.height=h+2*e}const x=sheet.getContext('2d',{willReadFrequently:true});x.drawImage(video,a,e,w,h);
+  x.drawImage(sheet,a,e,w,1,a,0,w,e);x.drawImage(sheet,a,e+h-1,w,1,a,e+h,w,e);x.drawImage(sheet,a,0,1,h+2*e,0,0,a,h+2*e);x.drawImage(sheet,a+w-1,0,1,h+2*e,a+w,0,a,h+2*e);return sheet}
+ function faces(t){if(!finder||!video||video.readyState<2||!video.videoWidth)return 1;if(t-lastFace<(phase==='turn'?1000:420))return seen;lastFace=t;if(video.paused||video.currentTime===tick){video.play().catch(()=>{});return seen=1}tick=video.currentTime;try{seen=finder.detectForVideo(framed(),t).detections.length?1:0}catch{seen=1}return seen}
  function look(){const t=performance.now(),talk=hear();if(!S.sitting||!begun&&(phase!=='rest'||cur.name!=='quiz')){loud=0;faces(t);return}begun=true;
   const on=live();off=on?0:off||t;const f=on?faces(t):1;gone=f===1?0:gone||t;
-  const now=off&&t-off>600?'device':gone&&t-gone>2000?'face':talk?'voice':null;
-  if(warned){if(t>grace-(WAIT[warned]-3)*1000&&now!==warned&&warnE.textContent&&!off)warn('');
+  const now=off&&t-off>600?'device':gone&&t-gone>(warned?GONE:LOST)?'face':talk?'voice':null;
+  if(warned){if(gone&&!off&&t-gone>LOST)warn(SAY.face);else if(t>grace-(WAIT[warned]-3)*1000&&now!==warned&&warnE.textContent&&!off)warn('');
    if(now==='device'&&!asking)back();
    if(now&&(now!==warned||t>grace)){if(now==='voice'&&warned==='voice'&&t<=grace)return;stop(now)}
    if(talk)loud=0;return}
@@ -409,9 +438,9 @@ function guide(p){const rnd=dice(4211);let c0=0;const all=[];for(const b of p.B)
  let i=1;while(i<all.length){const g=all.slice(i,i+3).reduce((a,b)=>b.w.length>a.w.length?b:a);g.lead=1;g.cut=Math.max(4,Math.round(g.w.length*.95));i=all.indexOf(g)+3}
  for(const g of all)if(!g.lead)g.t0=READ*.8+rnd()*(FULL-READ*.8-1);
  p.plain=[...Array(p.words).keys()].filter(k=>!all.some(g=>g.lead&&g.c===k))}
-const crack=(g,t)=>!g.w||t<=g.t0?0:g.lead?.36*sm((t-g.t0)/.16)+.64*Math.pow(cl((t-g.t0)/(FULL-g.t0)),1.4):.5*sm((t-g.t0)/(FULL-g.t0));
+const crack=(g,t)=>!g.w||t<=g.t0?0:g.lead?.6*sm((t-g.t0)/.16)+.4*Math.pow(cl((t-g.t0)/(FULL-g.t0)),1.2):.45*sm((t-g.t0)/(FULL-g.t0));
 /* how far a piece has slipped: apart from the others, and turned a hair */
-const slip=(q,t)=>{const s=q.g&&q.b.G?crack(q.g,t):0,z=s*(q.g&&q.g.size||0)/15.5;return s?[(q.x-q.g.x)*.018*z+(q.r[0]-.5)*1.5*z,(q.y-q.g.y)*.14*z+(q.r[1]-.5)*2.1*z,(q.r[2]-.5)*.22*s]:[0,0,0]};
+const slip=(q,t)=>{const s=q.g&&q.b.G?crack(q.g,t):0,z=s*(q.g&&q.g.size||0)/15.5;return s?[(q.x-q.g.x)*.02*z+(q.r[0]-.5)*2.2*z,(q.y-q.g.y)*.34*z+(q.r[1]-.5)*5.6*z,(q.r[2]-.5)*.5*s]:[0,0,0]};
 /* two different words must be able to change in every question; plain words stand in only when there are too few */
 function asked(L,qs,y){let b=text(L,qs,qs*1.36,y,new Set());if(b.C.length<2){const u=new Set();u.any=1;b=text(L,qs,qs*1.36,y,u)}return b}
 function quizPage(k,z=1){const D=S.asks[k],ph=W<600,as=z*(ph?Math.min(14.5,W*.0385):16.5),qs=z*(ph?Math.min(20,W*.0535):24),al=z*(ph?28:31),foot=z<1?14:Math.max(26,Math.min(H*.09,84)),L=wrap(D.q,qs,Math.min(W-(ph?56:48),ph?330:580));
@@ -463,7 +492,7 @@ const E2=v3(500,0,2100),P1=v3(0,0,1400),P2=v3(-712.4,0,2800);
 function cracked(now){const F=1400;gl.useProgram(pf);gl.uniform4f(V.u,2*F/W,2*F/H,0,0);gl.uniform1f(V.s,9);gl.bindBuffer(gl.ARRAY_BUFFER,cur.sh.m);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
  const put=(x0,y0,x,y,a,c,n)=>{const o=Math.cos(a),i=Math.sin(a);gl.uniform4f(V.c,x0,y0,1,0);gl.uniform4f(V.o,x,y,F,0);gl.uniformMatrix3fv(V.m,false,[o,i,0,-i,o,0,0,0,1]);gl.drawArrays(gl.TRIANGLES,c,n)};
  // the flicker: for a moment the word is a hair heavier, which on pure white reads as brighter
- const glow=(g,f)=>{const t=clock-(g.t0||0),k=g.lead&&t>-.12&&t<.75?sm((t+.12)/.14)*(1-sm((t-.12)/.6)):0;if(k<.02){gl.uniform2f(V.j,0,0);f();return}for(const[x,y]of[[-1,0],[1,0],[0,-.8],[0,.8]]){gl.uniform2f(V.j,x*k*.5/W,y*k*.5/H);f()}};
+ const glow=(g,f)=>{const t=clock-(g.t0||0),k=g.lead&&t>-.12&&t<.75?sm((t+.12)/.14)*(1-sm((t-.12)/.6)):0;if(k<.02){gl.uniform2f(V.j,0,0);f();return}for(const[x,y]of[[-1,0],[1,0],[0,-.8],[0,.8]]){gl.uniform2f(V.j,x*k*.85/W,y*k*.85/H);f()}};
  for(const b of cur.B)if(b.G)for(const g of b.G)if(!(now&&g.c===now.w)&&!crack(g,clock))glow(g,()=>put(0,0,0,0,0,g.at,g.n));
  for(const q of cur.sh.P)if(q.b.G&&!(now&&q.g.c===now.w)&&crack(q.g,clock)){const k=slip(q,clock);glow(q.g,()=>put(q.x,q.y,q.x+k[0],q.y+k[1],k[2],q.c,q.n))}
  gl.useProgram(pr);
@@ -489,7 +518,7 @@ let mx=-1,my=-1;const point=()=>{if(mx<0||!fine.matches)return;const e=document.
 function arrive(){free(prev);prev=null;phase='rest';const n=cur.name;
  if(n==='home'){openB.hidden=false;if(kb)openB.focus();plan(calmWin,cur.words)}
  if(n==='cond'){cond.hidden=false;cond.focus({preventScroll:true});if(!cur.sh&&!soft())cur.sh=shards(cur);plan(calmWin,cur.words,cur.plain)}
- if(cur.scr){scr.hidden=false;lay2(cur,true);scr.focus({preventScroll:true});plan(calmWin,cur.words)}
+ if(cur.scr){scr.hidden=false;lay2(cur,true);scr.focus({preventScroll:true});if(n==='signin'&&fine.matches)fields[S.email?'name':'email'].focus({preventScroll:true});plan(calmWin,cur.words)}
  if(n==='quiz'){quizE.hidden=false;quizE.focus({preventScroll:true});plan(cur.win,cur.words);shown=-1}
  held=-1;point();prepare();if(after){const f=after;after=null;f()}}
 let tock2=-1;
