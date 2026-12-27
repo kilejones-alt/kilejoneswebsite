@@ -358,8 +358,8 @@ function homePage(){const{S,k,th}=lay,T=G.title,cx=(T.x0+T.x1)/2,X=(T.x1-T.x0)/2
  lay.wx=X*1.12;lay.wy0=ny-10;lay.wy1=top+th+S*.2;
  const six=[0,1,2,3,4,5].map(i=>[top+th*i/6,top+th*(i+1)/6]);
  return page('home',[
-  {y:ny,h:nh,Z:(N.x1-N.x0)/2*nk,cy:0,T:ns*.34,cut:13,hv:0,C:[],L:[[N.m,(x,Y)=>[(x-nx)*nk,ny+(N.y1-Y)*nk]]]},
-  {y:top,h:th,Z:X,cy:0,T:S*.27,cut:44,hv:0,L:[],C:[{en:T.rows.map(m=>[m,put]),ru:[[b.m,(x,Y)=>[(x-bx)*q,top+(T.y1-Y)*k]]],name:'Beware→Угроза '+(q/k).toFixed(3)}]}],[[ny,ny+nh],...six])}
+  {y:ny,h:nh,Z:(N.x1-N.x0)/2*nk,cx:0,cy:0,T:ns*.34,cut:13,hv:0,C:[],L:[[N.m,(x,Y)=>[(x-nx)*nk,ny+(N.y1-Y)*nk]]]},
+  {y:top,h:th,Z:X,cx:0,cy:0,T:S*.27,cut:44,hv:0,L:[],C:[{en:T.rows.map(m=>[m,put]),ru:[[b.m,(x,Y)=>[(x-bx)*q,top+(T.y1-Y)*k]]],name:'Beware→Угроза '+(q/k).toFixed(3)}]}],[[ny,ny+nh],...six])}
 function condPage(){let s=W<600?15.5:18,air=1.3,B,gap,lead,cs,tot;const line=t=>wrap(t,s,Math.min(W-52,s*(W<600?22.5:34)));
  for(;;air>.8?air-=.1:s-=.5){lead=s*1.3;gap=s*air;B=G.cond.map(line);cs=s*1.1;const one1=(G.asc-G.desc)*s/G.upm;tot=B.reduce((a,l)=>a+one1+(l.length-1)*lead,0)+gap*5+gap*1.7+(G.asc-G.desc)*cs/G.upm;if(tot<=H-48||s<=10)break}
  let y=-tot/2;const used=new Set(),P=B.map(l=>{const b=text(l,s,lead,y,used);y+=b.h+gap;return b});y+=gap*.7;
