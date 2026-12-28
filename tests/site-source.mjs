@@ -15,6 +15,7 @@ const links = [...drawer.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(links, [
   'https://kilejones.substack.com/',
   'https://play.google.com/store/apps/details?id=com.kilejones.antizionismdetector',
+  '/beware/',
   'https://kilejones.com/glossary/',
   '/speaking/',
   'media.html#articles',
@@ -28,6 +29,22 @@ for (const name of ['index.html', 'index-he.html', 'glossary.html', 'glossary-he
   const page = read('glossary/' + name);
   assert.ok(page.includes('https://kilejones.com/glossary/'), 'Missing official glossary URL in ' + name);
   assert.ok(!page.includes('github.io/TheAntizionistGlossary/'), 'Old glossary URL in ' + name);
+}
+// Each menu destination on this site has its own tab image and shares the motion script.
+const icons = [
+  ['index.html', 'portrait'], ['media.html', 'flower'], ['guests.html', 'qa'],
+  ['theleftarm/index.html', 'arm'], ['glossary/index.html', 'eclipse'],
+  ['speaking/index.html', 'speaking'], ['unlikely-zionists/index.html', 'uz'],
+  ['beware/index.html', 'beware']
+];
+const iconRoot = 'assets/tab-icons-v1/';
+assert.ok(existsSync(iconRoot + 'motion.js'));
+for (const [path, name] of icons) {
+  const page = read(path);
+  const root = (path.includes('/') ? '../' : '') + iconRoot;
+  assert.ok(page.includes('data-tab="' + name + '" href="' + root + name + '.png"'), path);
+  assert.ok(page.includes('src="' + root + 'motion.js"'), path);
+  assert.ok(existsSync(iconRoot + name + '.png'), name);
 }
 assert.match(drawer, />Inverted World<\/a>/);
 assert.match(home, /class="book-feature"/);
