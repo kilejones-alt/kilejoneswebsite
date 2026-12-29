@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;bo
 #scr .over{position:absolute;left:0;right:0;margin:0;text-align:center;white-space:nowrap;pointer-events:none}
 #warn{position:fixed;left:0;right:0;margin:0;text-align:center;pointer-events:none}
 .unseen{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
-#open span,#cond ol,#go span,#scr div,#scr span,#quiz h2,#quiz button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gl #promo-note,#open span,#cond ol,#go span,#scr div,#scr span,#quiz h2,#quiz button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 button:focus-visible,#scr a:focus-visible{outline:1px solid #fff;outline-offset:6px}
 #open:focus-visible{outline-offset:-12px}
 #dot{position:fixed;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;will-change:transform}
@@ -69,6 +69,7 @@ button:focus-visible,#scr a:focus-visible{outline:1px solid #fff;outline-offset:
 .flat #cond ol,.flat #go,.flat #go span,.flat #scr div,.flat #scr button,.flat #scr a,.flat #scr span,.flat #scr input,.flat #scr label,.flat #quiz h2,.flat #quiz button,.flat #quiz button span{position:static!important;width:auto!important;height:auto!important;clip-path:none;white-space:normal}
 .flat #scr,.flat #quiz{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;padding:24px;text-align:center;font-size:18px}.flat #quiz h2{font:inherit;font-size:22px;margin:0;max-width:640px}.flat #scr div{max-width:640px}
 .flat #scr input{border-bottom:1px solid #fff;padding:12px}
+.flat #promo-note{margin-top:-16px;font-size:13px;line-height:1.4;color:#b0b0b0}
 .flat #cond ol{list-style:none;margin:0;padding:0;max-width:640px;font-size:17px;line-height:1.4}.flat li{margin:0 0 20px}
 </style>
 </head>
@@ -205,7 +206,7 @@ const SCREENS={
    if(v&&v.passed)r.push({t:'Certificate',z:1.1,g:EVEN,do:()=>showCert(l)});else if(wait)r.push({t:again(u),g:EVEN,until:u});else r.push({t:'Begin',z:1.1,g:EVEN,do:()=>begin(l)})}
   r.push({t:'Hall of Champions',z:1.1,g:EVEN,do:()=>showHall()});return r},
  signin(){const f=(k,l,type,g)=>[{t:l,to:k,g},{field:k,type,label:l,t:S.out?S[k].trim():'',g:.3}];
-  return[...f('email','Your email','email',0),...f('name','Your name, as it should appear on your certificate','text',1.6),{t:'If you pass Champion, your name appears in the Hall of Champions.',g:1.7,ru:1},{t:'Continue',z:1.1,g:EVEN,do:signIn}]},
+  return[...f('email','Your email','email',0),{t:'First name may be shared for promotional purposes.',note:1,z:.74,g:.55},...f('name','Your name, as it should appear on your certificate','text',1.6),{t:'If you pass Champion, your name appears in the Hall of Champions.',g:1.7,ru:1},{t:'Continue',z:1.1,g:EVEN,do:signIn}]},
  camera:()=>[{t:'Turn on your camera and microphone to begin.',ru:1},{t:'Turn on',z:1.1,g:EVEN,do:turnOn},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
  denied:()=>[{t:'The test can’t begin without your camera and microphone.',ru:1},{t:'Try again',z:1.1,g:EVEN,do:turnOn},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
  ready:()=>[{t:NAMES[S.level],z:1.7},{t:`10 questions. ${SECS[S.level]} seconds each.`,g:1.1,ru:1},{t:'Your camera and microphone are on. No audio or video is recorded. Your answers and scores are saved privately.',g:1.1,ru:1},{t:'Start',z:1.25,g:EVEN,do:startSitting},{t:'Return',z:1.1,g:EVEN,do:toLevels}],
@@ -235,7 +236,7 @@ const blink=document.createElement('i'),grow={email:document.createElement('i'),
 function wink(){for(const k in grow){const e=fields[k],g=grow[k];if(!e||FLAT){g.remove();continue}const w=long(e.value,parseFloat(e.style.fontSize),e.offsetWidth||270),l=Math.round(W/2-w/2);if(!g.isConnected)scr.append(g);Object.assign(g.style,{left:l+'px',width:W-2*l+'px',top:Math.round(H/2+e.line)+'px',height:'1px'})}
  const k=['email','name'].find(k=>fields[k]&&!fields[k].value);if(!k||FLAT)return blink.remove();const e=fields[k];Object.assign(blink.style,{left:W/2-.75+'px',top:parseFloat(e.style.top)+BOXH/2-11+'px'});if(!blink.isConnected||blink.nextElementSibling)scr.append(blink)}
 function screenPage(name){const rows=SCREENS[name]();let s=W<600?16:18,P,tot;const wide=Math.min(W-48,W<600?310:360);const hh=z=>(G.asc-G.desc)*z/G.upm;
- for(;;s-=.5){tot=0;P=rows.map((r,i)=>{const z=s*(r.z||1),src=plainer(r.t||''),ok=drawn(src);let q=z,L=ok?wrap(src,q,Math.min(W-40,s*(W<600?22.5:34)*Math.max(1,(r.z||1)*.85))):one('X',q);
+ for(;;s-=.5){tot=0;P=rows.map((r,i)=>{const z=r.note?Math.max(12,s*r.z):s*(r.z||1),src=plainer(r.t||''),ok=drawn(src);let q=z,L=ok?wrap(src,q,Math.min(W-40,s*(W<600?22.5:34)*Math.max(1,(r.z||1)*.85))):one('X',q);
    if(ok)while(q>9&&L.some(l=>l.x>(r.field?wide-24:W-28))){q*=.94;L=r.field||L.length===1?one(src,q):wrap(src,q,W-40)}
    if(r.field&&L.length>1)L=one(src,q);const gap=(r.g||0)*s,h=r.field?BOXH:hh(q)+(L.length-1)*q*1.3;tot+=gap+h;return{r,L,q,gap,h,ok,blank:!r.t||!ok}});if(tot<=H-56||s<=10)break}
  let y=-tot/2,n=0;const used=new Set(),B=[],box=[],acts=[],html=[];
@@ -243,22 +244,24 @@ function screenPage(name){const rows=SCREENS[name]();let s=W<600?16:18,P,tot;con
   /* words on the same line that are not part of the link stay put when it is touched */
   if(p.r.pre){const a=one(p.r.pre,p.q),c=G.space*p.q/G.upm;a[0].dx=-(p.L[0].x+c)/2;p.L[0].dx=(a[0].x+c)/2;p.L[0].px=p.L[0].dx-p.L[0].x/2;const e=text(a,p.q,0,y,null);e.src=null;B.push(e)}
   if(p.r.field){y=Math.round(H/2+y)-H/2;const o=rule(S.out?long(p.r.t,p.q,wide):SMALL,y);o.src=null;B.push(o);box.push(...o.box);p.line=o.cy}
-  const b=text(p.blank?[{w:[],x:0}]:p.L,p.q,p.q*1.3,p.r.field?y+sits(p.q):y,p.r.ru&&!p.blank?used:null),half=p.blank?0:b.Z;b.src=null;if(p.r.do||p.r.href){b.n=n++;acts.push({r:p.r,b,Z:half,dx:p.L[0].dx||0})}
+  const b=text(p.blank?[{w:[],x:0}]:p.L,p.q,p.q*1.3,p.r.field?y+sits(p.q):y,p.r.ru&&!p.blank?used:null),half=p.blank?0:b.Z;b.src=null;if(p.r.note)b.note=true;if(p.r.do||p.r.href){b.n=n++;acts.push({r:p.r,b,Z:half,dx:p.L[0].dx||0})}
   if(p.r.field||p.r.to)html.push({r:p.r,b,q:p.q,wide,line:p.line});if(!p.ok&&p.r.t)html.push({r:p.r,b,q:p.q,over:1});B.push(b);if(!p.r.field)box.push(...b.box);y+=p.h}
  const ends=[];acts.forEach((a,i)=>{const o=acts[i-1],t=o?Math.max(a.b.y-26,(o.b.y+o.b.h+a.b.y)/2):a.b.y-26;a.top=t;if(o)o.bot=Math.min(o.b.y+o.b.h+26,(o.b.y+o.b.h+a.b.y)/2);a.bot=a.b.y+a.b.h+26});
  return page(name,B,box,{scr:1,acts,html,rows,until:Math.min(...rows.map(r=>r.until||1e18))})}
 /* the real words, fields and buttons, laid exactly over the drawn ones */
 let made=[],fields={};
-function lay2(p,fresh){if(!p.scr)return;said.textContent=p.rows.filter(r=>r.pre||!r.do&&!r.href&&!r.field&&!r.to&&r.t).map(r=>r.pre||r.t).join(' ');
+function lay2(p,fresh){if(!p.scr)return;said.textContent=p.rows.filter(r=>r.pre||!r.do&&!r.href&&!r.field&&!r.to&&!r.note&&r.t).map(r=>r.pre||r.t).join(' ');
  const same=!fresh&&made.length===p.acts.length;if(!same){made.forEach(e=>e.remove());made=[]}
  p.acts.forEach((a,i)=>{let e=made[i];if(!e){e=document.createElement(a.r.href?'a':'button');e.append(document.createElement('span'));if(a.r.href){e.target='_blank';e.rel='noopener'}made[i]=e;scr.append(e);touch(e,i)}
   if(a.r.href)e.href=a.r.href;
   e.firstChild.textContent=(FLAT&&a.r.pre?a.r.pre+' ':'')+a.r.t;e.onclick=ev=>act(i,ev);const w=Math.max(a.Z*2+56,130);Object.assign(e.style,{left:W/2+a.dx-w/2+'px',width:Math.min(w,W)+'px',top:H/2+a.top+'px',height:a.bot-a.top+'px'})});
- const had=fields;fields={};scr.querySelectorAll('.over,label').forEach(e=>e.remove());
+ const had=fields;fields={};scr.querySelectorAll('.over,label,#promo-note').forEach(e=>e.remove());
  for(const f of p.html){let e;if(f.r.to&&!f.over){e=document.createElement('label');e.htmlFor='f-'+f.r.to;e.setAttribute('aria-hidden','true');if(FLAT)e.textContent=f.r.t;Object.assign(e.style,{left:W/2-f.wide/2+'px',width:f.wide+'px',top:H/2+f.b.y-10+'px',height:f.b.h+20+'px'});scr.insertBefore(e,made[0]||null);continue}
   if(f.over){e=document.createElement('p');e.className='over';e.textContent=f.r.t;e.setAttribute('aria-hidden','true')}else{const k=f.r.field;e=had[k];if(!e){e=document.createElement('input');e.type=f.r.type;e.name=k;e.id='f-'+k;e.autocomplete=k;e.maxLength=k==='email'?254:60;e.setAttribute('aria-label',f.r.label);e.spellcheck=false;e.autocapitalize=k==='email'?'none':'words';e.enterKeyHint=k==='email'?'next':'done';
     e.oninput=()=>{S[k]=e.value;wink()};e.onkeydown=ev=>{if(ev.key!=='Enter')return;ev.preventDefault();k==='email'?fields.name.focus():signIn()}}e.value=S[k];fields[k]=e;if(!e.isConnected)scr.insertBefore(e,made[0]||null)}
   const hh=f.over?f.b.h+18:BOXH;if(!f.over)e.line=f.line,Object.assign(e.style,{left:W/2-f.wide/2+'px',width:f.wide+'px'});Object.assign(e.style,{top:(f.over?H/2+f.b.cy-hh/2:H/2+f.line-BOXH+1)+'px',height:hh+'px',lineHeight:hh+'px',fontSize:Math.max(f.over?0:16,f.q)+'px'});if(f.over&&f.b)scr.append(e)}
+ const note=p.rows.find(r=>r.note);
+ if(note&&fields.email){const hint=document.createElement('small');hint.id='promo-note';hint.textContent=note.t;fields.email.after(hint);fields.email.setAttribute('aria-describedby',hint.id)}
  for(const k in had)if(!fields[k])had[k].remove();wink()}
 /* the same page again with something changed: a second gone by, a letter typed */
 function refresh(){if(!cur||!cur.scr)return;const o=cur;cur=screenPage(o.name);cur.B.forEach(b=>{const q=b.n>=0&&o.B.find(x=>x.n===b.n);if(q){b.hv=q.hv;b.pk=q.pk}});if(phase==='turn'){if(!soft())cur.sh=shards(cur)}else lay2(cur);if(ev.some(e=>e.w>=cur.words))ev=[];free(o);run=true}
@@ -475,7 +478,7 @@ const SLOW={T:4,hold:0},FAST={T:2.35,hold:.25},OPEN={T:3,hold:0};
 function draw(){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(U.u,W,H);gl.uniform3f(U.e,0,0,0);const now=rus();
  const bind=m=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)};
  const hov=(b,li)=>{gl.uniform1f(U.r,b.cx);gl.uniform4f(U.h,b.cy,size1(b),li*b.hv,b.T*.22*b.hv)};
- const still=(m,b,br)=>{bind(m);gl.uniform4f(U.a,1,0,0,0);gl.uniform2f(U.l,br,b.hv);gl.drawArrays(gl.TRIANGLES,0,b.hv>.002&&!b.who?m.all:m.caps)};
+ const still=(m,b,br)=>{bind(m);gl.uniform4f(U.a,1,0,0,0);gl.uniform2f(U.l,b.note ? br*.69 : br,b.hv);gl.drawArrays(gl.TRIANGLES,0,b.hv>.002&&!b.who?m.all:m.caps)};
  const show=(p,br)=>{gl.uniform3f(U.v,0,0,0);let i=0;for(const b of p.B){hov(b,p.name==='home'?lay.S*.08:1.5);still(b.m,b,br);for(const c of b.C){const on=now&&now.w===i++;if(!on){still(c.en,b,br);continue}
    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);const f=x=>Math.pow(x,.6);if(now.v<1)still(c.en,b,f(1-now.v));if(now.v>0)still(c.ru,b,f(now.v));gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)}}};
  if(phase!=='turn'){if(cur.name==='cond'&&cur.sh){cracked(now);show({...cur,B:cur.B.filter(b=>!b.G)},1)}else show(cur,1);return}
