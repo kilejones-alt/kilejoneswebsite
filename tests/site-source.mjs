@@ -15,6 +15,7 @@ const links = [...drawer.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(links, [
   'https://kilejones.substack.com/',
   'https://play.google.com/store/apps/details?id=com.kilejones.antizionismdetector',
+  '/theleftarm/',
   '/beware/',
   'https://kilejones.com/glossary/',
   '/speaking/',
@@ -22,6 +23,7 @@ assert.deepEqual(links, [
   'guests.html',
   'https://kilejones-alt.github.io/the-unlikely-zionists/'
 ]);
+assert.equal((home.match(/href="\/beware\/"/g) || []).length, 1, 'Keep Beware in the menu only');
 for (const page of [home, media, guests]) {
   assert.ok(page.includes('href="https://kilejones.com/glossary/"'));
 }
