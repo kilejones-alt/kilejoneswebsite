@@ -2,7 +2,7 @@
 // Page titles, descriptions, canonical links and editorial images stay independent.
 const base = 'https://kilejones.com/';
 const images = {
-  "beware": "social-lab/beware-f61cbb1b20.gif",
+  "beware": "social-lab/beware-9f5dc83a49.gif",
   "home": "social-lab/home-de614305c4.gif",
   "unlikely-zionists": "social-lab/unlikely-zionists-e58c2cceff.gif",
   "unlikely-stories": "social-lab/unlikely-stories-99c8294850.gif",
@@ -28,7 +28,7 @@ function imageAlt(palette, isHebrew) {
     const label = palette === 'glossary' ? 'הגלוסר' : 'נגד אנטי־ציונות';
     return 'קייל ג׳ונס — ' + label + '. האותיות מתפרקות ומתחברות מחדש בתלת־ממד.';
   }
-  if (palette === 'beware') return 'White letters fly together on black to read “Beware: Antizionism!” and then “It takes 9 of 10.”';
+  if (palette === 'beware') return 'Beware. White letters separate in 3D and reassemble on black.';
   if (mainTitles[palette]) return mainTitles[palette] + ' The letters separate in 3D and reassemble.';
   const label = sections[palette] ?? 'Against Antizionism';
   return 'Kile Jones — ' + label + '. The letters separate in 3D and reassemble, with .COM inside the O.';
