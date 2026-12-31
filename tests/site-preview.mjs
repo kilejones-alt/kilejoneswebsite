@@ -161,7 +161,7 @@ try{
     if(!(await page.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('900 32px Unbounded','KILE JONES');})))throw new Error('Wordmark font not loaded');
     await page.locator('#menu-toggle').click();
     if(await page.locator('#menu-toggle').getAttribute('aria-expanded')!=='true'
-      || await page.locator('#mobile-drawer a').count()!==9
+      || await page.locator('#mobile-drawer a').count()!==10
       || await page.locator('a[href="/beware/"]').count()!==1
       || await page.locator('#mobile-drawer a').nth(2).getAttribute('href')!=='/theleftarm/'
       || await page.locator('#mobile-drawer a').nth(2).innerText()!=='The Left Arm'
