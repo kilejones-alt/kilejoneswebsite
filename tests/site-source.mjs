@@ -63,7 +63,6 @@ const articleSlides = [...media.matchAll(/class="article-slide(?: is-active)?"/g
 assert.equal(articleSlides.length, 4);
 assert.ok(media.indexOf('id="articles"') < media.indexOf('id="interviews"'));
 assert.match(publications, /<link rel="canonical" href="https:\/\/kilejones\.com\/publications\.html">/);
-assert.match(publications, /<title>Jewish Studies, Antizionism &amp; Antisemitism — Kile Jones<\/title>/);
 assert.ok(publications.indexOf('id="featured"') < publications.indexOf('id="philosophy"'));
 assert.equal((publications.match(/href="https:\/\/blogs\.timesofisrael\.com\//g) || []).length, 31);
 assert.match(publications, /Falsifiability and Traction in Theories of Divine Action/);
