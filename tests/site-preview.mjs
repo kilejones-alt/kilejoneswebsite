@@ -161,12 +161,14 @@ try{
     if(!(await page.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('900 32px Unbounded','KILE JONES');})))throw new Error('Wordmark font not loaded');
     await page.locator('#menu-toggle').click();
     if(await page.locator('#menu-toggle').getAttribute('aria-expanded')!=='true'
-      || await page.locator('#mobile-drawer a').count()!==10
+      || await page.locator('#mobile-drawer a').count()!==11
       || await page.locator('a[href="/beware/"]').count()!==1
       || await page.locator('#mobile-drawer a').nth(2).getAttribute('href')!=='/theleftarm/'
       || await page.locator('#mobile-drawer a').nth(2).innerText()!=='The Left Arm'
       || await page.locator('#mobile-drawer a').nth(3).getAttribute('href')!=='/beware/'
       || await page.locator('#mobile-drawer a').nth(3).innerText()!=='Beware'
+      || await page.locator('#mobile-drawer a').nth(7).getAttribute('href')!=='publications.html'
+      || await page.locator('#mobile-drawer a').nth(7).innerText()!=='Writing & Research'
       || await page.locator('#mobile-drawer a').first().innerText()!=='Inverted World')
       throw new Error('Menu failed');
     await page.keyboard.press('Escape');
