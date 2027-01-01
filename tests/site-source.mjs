@@ -66,10 +66,24 @@ assert.equal([...media.matchAll(/class="reel /g)].length, 10);
 assert.doesNotMatch(media, /Melissa Brodsky/);
 assert.match(js, /setTimeout\(\(\) => show\(current \+ 1\), 4000\)/);
 
-assert.equal([...guests.matchAll(/class="reel /g)].length, 5);
-for (const name of ['jonah-kile', 'tali-kile', 'debbie-kile']) {
+assert.equal([...guests.matchAll(/class="reel /g)].length, 7);
+for (const name of ['jonah-kile', 'tali-kile', 'debbie-kile', 'kara-kile', 'einat-kile']) {
   assert.match(guests, new RegExp('assets/media/' + name + '-cover\\.webp'));
   assert.ok(existsSync('assets/media/' + name + '-cover.webp'));
+}
+for (const name of ['jonah', 'debbie', 'kara', 'einat']) {
+  const folder = 'assets/interviews/' + name + '/';
+  assert.ok(guests.includes('href="guests.html#watch-' + name + '"'), name);
+  const list = read(folder + 'index.m3u8');
+  assert.match(list, /#EXT-X-ENDLIST/);
+  const parts = list.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
+  assert.ok(parts.length > 50, name);
+  for (const part of ['init.mp4', ...parts]) assert.ok(existsSync(folder + part), folder + part);
+}
+assert.ok(media.includes('href="guests.html#watch-jonah"'));
+for (const page of [media, guests]) {
+  assert.match(page, /interview-player\.js/);
+  assert.match(page, /media-src 'self' blob:/);
 }
 for (const name of ['kile-pessin-still.jpg', 'andrew-pessin-conncoll.jpg', 'naya-interview-original.webp']) {
   assert.ok(guests.includes('assets/media/' + name));

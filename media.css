@@ -47,7 +47,7 @@ body{font-family:"Bricolage Grotesque",Arial,sans-serif}
 #kj-interview-row .take,#kj-interview-row .watch{position:absolute;inset:0;display:grid;place-items:center;border:0;background:transparent;cursor:pointer}
 #kj-interview-row .take::before,#kj-interview-row .watch::before{content:'';position:absolute;width:74px;height:74px;border:1px solid #ffffffbd;border-radius:50%;background:#111a;backdrop-filter:blur(6px);transition:background .28s,transform .28s,box-shadow .28s}
 #kj-interview-row .play-symbol{z-index:1;margin-left:5px;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:16px solid #fff;transition:transform .28s}
-#kj-interview-row .reel:is(.tali,.debbie,.jonah) :is(.take,.watch)::before,#kj-interview-row .reel:is(.tali,.debbie,.jonah) .play-symbol{display:none}
+#kj-interview-row .reel:is(.tali,.debbie,.jonah,.kara,.einat) :is(.take,.watch)::before,#kj-interview-row .reel:is(.tali,.debbie,.jonah,.kara,.einat) .play-symbol{display:none}
 #kj-interview-row .reel:hover :is(.take,.watch)::before,#kj-interview-row .reel :is(.take,.watch):focus-visible::before{background:var(--active-color);transform:scale(1.16);box-shadow:0 0 34px color-mix(in srgb,var(--active-color),transparent 25%)}
 #kj-interview-row .reel:hover .play-symbol{transform:scale(1.12)}
 #kj-interview-row :is(.take,.watch):focus-visible{outline:3px solid #fff;outline-offset:-5px}
@@ -253,3 +253,13 @@ body{font-family:"Bricolage Grotesque",Arial,sans-serif}
 #kj-interview-row.archive-page.editorial-page.media-home main > #interviews{padding:12px 20px 8px}
 #kj-interview-row .screening{padding-top:4px}
 @container (max-width:700px){#articles .article-art{aspect-ratio:2.4}#articles .article-slide{gap:12px}#articles h3{font-size:clamp(24px,6.5vw,34px)}#articles .article-excerpt{font-size:17px}#kj-interview-row .page-drawer{right:4%}}
+
+/* Full interviews play on the page. */
+.interview-player{width:min(1280px,94vw,calc((100dvh - 110px)*16/9));max-width:none;max-height:none;margin:auto;padding:0;border:0;overflow:visible;background:transparent;color:#fff;font-family:"Bricolage Grotesque",Arial,sans-serif}
+.interview-player::backdrop{background:#0c0d0deb}
+.interview-player div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px}
+.interview-player h2{margin:0;font-weight:600;font-size:clamp(18px,2vw,26px);letter-spacing:-.03em}
+.interview-player button{min-height:44px;padding:8px 18px;border:1px solid #ffffff80;border-radius:30px;background:transparent;color:#fff;font:500 14px "Bricolage Grotesque",Arial,sans-serif;cursor:pointer}
+.interview-player button:hover,.interview-player button:focus-visible{background:#fff;color:#181a19}
+.interview-player video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.interview-player p{margin:12px 0 0}
