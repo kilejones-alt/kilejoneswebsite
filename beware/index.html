@@ -358,19 +358,25 @@ const SAY={device:'Turn your camera and microphone back on.',face:'Stay in view.
 /* Out of view: five seconds in a row before the one warning, then ten seconds in a row before it ends the test. */
 const LOST=5000,GONE=10000;
 const warnE=$('#warn'),warn=t=>{if(warnE.textContent!==t)warnE.textContent=t};
-const eyes=(()=>{let stream=null,video=null,ctx=null,ear=null,buf=null,finder=null,loading=null,timer=0,floor=-60,loud=0,quietAt=0,gone=0,off=0,warned=null,grace=0,asking=false,begun=false,lastFace=0,seen=1,sheet=null,tick=-1;
+const eyes=(()=>{let stream=null,video=null,ctx=null,ear=null,buf=null,finder=null,loading=null,timer=0,floor=-60,loud=0,quietAt=0,gone=0,off=0,warned=null,grace=0,asking=false,begun=false,since=99,held=0,note=0,lastFace=0,seen=1,sheet=null,tick=-1;
  const want={video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:15}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}};
  const live=()=>!!stream&&['getVideoTracks','getAudioTracks'].every(k=>{const t=stream[k]();return t.length&&t.every(x=>x.readyState==='live'&&x.enabled&&!x.muted)});
  const drop=()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;if(video){video.srcObject=null;video.remove();video=null}if(ear)ear=null};
  async function open(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch{}
   if(live())return true;let s;try{s=await navigator.mediaDevices.getUserMedia(want)}catch{return false}drop();stream=s;
   video=document.createElement('video');video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.className='unseen';video.setAttribute('aria-hidden','true');video.srcObject=s;document.body.append(video);video.play().catch(()=>{});
-  try{const src=ctx.createMediaStreamSource(s),lo=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter();lo.type='highpass';lo.frequency.value=180;hi.type='lowpass';hi.frequency.value=3600;ear=ctx.createAnalyser();ear.fftSize=2048;buf=new Float32Array(2048);src.connect(lo);lo.connect(hi);hi.connect(ear)}catch{ear=null}
+  try{const src=ctx.createMediaStreamSource(s),lo=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter();lo.type='highpass';lo.frequency.value=180;hi.type='lowpass';hi.frequency.value=3600;ear=ctx.createAnalyser();ear.fftSize=4096;buf=new Float32Array(4096);src.connect(lo);lo.connect(hi);hi.connect(ear)}catch{ear=null}
   floor=-60;loading=loading||load();if(!timer)timer=setInterval(look,100);return true}
  /* if the face finder cannot be fetched, the rest of the watch goes on without it */
  async function load(){try{const m=await import(FACE+'vision_bundle.mjs'),w=await m.FilesetResolver.forVisionTasks(FACE+'wasm');finder=await m.FaceDetector.createFromOptions(w,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},runningMode:'VIDEO',minDetectionConfidence:.1})}catch(e){finder=null;loading=null}}
+ /* Talking, not noise. A voice has a pitch, somewhere from 80 to 400 a second, that keeps moving; a fan, traffic, taps and coughs do not. So a sound counts only
+    when it is loud enough to be the person at the screen, has a pitch, and that pitch is not one steady hum. About three seconds of talk in all brings
+    the warning, and as much again ends the test. Old rule, any loud sound for a second, stopped people for a fan or a passing car. */
+ function pitch(){const s=Math.max(1,Math.round(ctx.sampleRate/8000)),r=ctx.sampleRate/s,x=[];for(let i=0;i+s<=buf.length;i+=s)x.push(buf[i]);const hi=Math.ceil(r/80),n=x.length-hi;let best=0,at=0,e0=0;for(let i=0;i<n;i++)e0+=x[i]*x[i];
+  for(let L=Math.floor(r/400);L<=hi;L++){let c=0,e=0;for(let i=0;i<n;i++){c+=x[i]*x[i+L];e+=x[i+L]*x[i+L]}c/=Math.sqrt(e0*e)+1e-12;if(c>best){best=c;at=L}}return[best,at]}
  function hear(){if(!ear)return false;ear.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;const d=10*Math.log10(e/buf.length+1e-12);floor+=(d-floor)*(d<floor?.25:.012);floor=Math.max(-85,floor);
-  loud=Math.max(0,loud+(d>Math.max(floor+14,-46)?100:-70));return loud>=1000}
+  if(d>Math.max(floor+14,-40)){const[clear,at]=pitch();held=clear>.55&&Math.abs(at-note)<=1?held+1:0;note=at;since=clear>.55&&held<8?0:since+1}else{held=0;since++}
+  loud=Math.max(0,loud+(since<3?100:-70));return loud>=2000}
  /* is a head in the picture? Looked at a little over twice a second. His rule: any part of a head, anywhere, is fine, so even a faint match counts, and
     so do two people. A head cut off by the edge of the picture (a phone held low) is easily missed, so the picture is first given a wide border made of
     its own edges. If the picture stands still or the finder fails, nobody is blamed. */
