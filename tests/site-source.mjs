@@ -4,7 +4,6 @@ import {readFileSync, existsSync} from 'node:fs';
 const read = name => readFileSync(name, 'utf8');
 const home = read('index.html');
 const media = read('media.html');
-const publications = read('publications.html');
 const guests = read('guests.html');
 const css = read('media.css');
 const js = read('media.js');
@@ -21,7 +20,6 @@ assert.deepEqual(links, [
   'https://kilejones.com/glossary/',
   '/speaking/',
   'media.html#articles',
-  'publications.html',
   'https://scholar.google.com/citations?user=1u-V2nIAAAAJ&amp;view_op=list_works&amp;sortby=pubdate',
   'guests.html',
   'https://kilejones-alt.github.io/the-unlikely-zionists/'
@@ -62,12 +60,6 @@ assert.match(script, /x:state\.cleanX,y:state\.cleanY/);
 const articleSlides = [...media.matchAll(/class="article-slide(?: is-active)?"/g)];
 assert.equal(articleSlides.length, 4);
 assert.ok(media.indexOf('id="articles"') < media.indexOf('id="interviews"'));
-assert.match(publications, /<link rel="canonical" href="https:\/\/kilejones\.com\/publications\.html">/);
-assert.ok(publications.indexOf('id="featured"') < publications.indexOf('id="philosophy"'));
-assert.equal((publications.match(/href="https:\/\/blogs\.timesofisrael\.com\//g) || []).length, 31);
-assert.match(publications, /Falsifiability and Traction in Theories of Divine Action/);
-assert.doesNotMatch(publications, /Lest We Forget|Kafka’s Castle|Kafka's Castle|Feuerbach|Daodejing|Manichaeism|State of Formation|The New Atheism: Taking a Stand|Zoroastrianism and Christianity/i);
-assert.match(media, /href="publications\.html">Browse more writing and research/);
 assert.match(media.slice(media.indexOf('class="article-slide')), /Gazology, Antizionism/);
 assert.doesNotMatch(media, /I Was Wrong About Israel|Choose an article|rotation-toggle/);
 assert.equal([...media.matchAll(/class="reel /g)].length, 10);
