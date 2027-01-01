@@ -14,8 +14,6 @@ on:
       - 'articles.html'
       - 'interviews.html'
       - 'writing.html'
-      - 'publications.html'
-      - 'publications.css'
       - 'media.css'
       - 'media.js'
       - 'tests/site-source.mjs'
