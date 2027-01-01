@@ -20,7 +20,6 @@ assert.deepEqual(links, [
   'https://kilejones.com/glossary/',
   '/speaking/',
   'media.html#articles',
-  'https://scholar.google.com/citations?user=1u-V2nIAAAAJ&amp;view_op=list_works&amp;sortby=pubdate',
   'guests.html',
   'https://kilejones-alt.github.io/the-unlikely-zionists/'
 ]);
