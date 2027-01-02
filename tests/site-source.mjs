@@ -97,3 +97,43 @@ for (const page of [media, guests]) {
 }
 assert.equal(read('CNAME').trim(), 'kilejones.com');
 console.log('Current navigation, media, guest covers, and hero renderer validated.');
+
+// Every conversation on either carousel has a distinct, crawlable destination.
+// Repeated appearances of the same interview share a canonical page.
+const list = read('interviews/index.html');
+const sitemap = read('sitemap.xml');
+const routes = new Set([...list.matchAll(/<li><a href="(\/interviews\/[a-z0-9-]+\/)"/g)].map(m => m[1]));
+const cards = new Set([...(guests + media).matchAll(/data-episode="([^"]+)"/g)].map(m => m[1]));
+assert.ok(routes.size >= 14);
+assert.deepEqual(cards, routes);
+const titles = new Set();
+let recordings = 0;
+for (const route of ['/interviews/', ...routes]) {
+  const page = read(route.slice(1) + 'index.html');
+  const url = 'https://kilejones.com' + route;
+  assert.ok(page.includes('<link rel="canonical" href="' + url + '">'), route);
+  assert.ok(sitemap.includes('<loc>' + url + '</loc>'), route);
+  assert.equal((page.match(/<h1\b/g) || []).length, 1);
+  assert.ok(page.includes('https://kilejones.substack.com/subscribe'));
+  const title = page.match(/<title>([^<]+)<\/title>/)[1];
+  assert.ok(!titles.has(title), title);
+  titles.add(title);
+  const graph = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  assert.ok(graph.some(node => node.url === url));
+  const video = graph.find(node => node['@type'] === 'VideoObject');
+  if (!video) continue;
+  recordings++;
+  assert.ok(existsSync(new URL(video.contentUrl).pathname.slice(1)));
+  assert.ok(page.includes('id="transcript"') && page.includes('id="filter"'));
+  const times = [...page.slice(page.indexOf('id="passages"')).matchAll(/data-cue="(\d+)"/g)].map(m => +m[1]);
+  const [,m,s] = video.duration.match(/^PT(\d+)M(\d+)S$/);
+  const seconds = Number(m)*60 + Number(s);
+  assert.ok(times.length && times[0] === 0 && times.at(-1) >= seconds-60, route);
+  assert.ok(times.every((t,i) => t <= seconds && (!i || t >= times[i-1])), route);
+  for (const clip of video.hasPart) {
+    assert.ok(clip.endOffset <= seconds && clip.startOffset < clip.endOffset);
+    assert.ok(page.includes('href="?t=' + clip.startOffset + '#player"'), route);
+  }
+}
+assert.ok(recordings >= 4);
+console.log('Interview directory, metadata, transcripts and video links validated.');

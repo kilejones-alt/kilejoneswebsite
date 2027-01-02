@@ -32,7 +32,9 @@
     });
     const reel = reels[index];
     title.textContent = reel.dataset.title;
-    title.href = reel.querySelector('.watch').href;
+    const episode = reel.dataset.episode;
+    title.href = episode || reel.querySelector('.watch').href;
+    if (episode) title.removeAttribute('target');
     source.textContent = reel.dataset.source;
     source.hidden = !reel.dataset.source;
     description.textContent = reel.dataset.description;

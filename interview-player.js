@@ -43,7 +43,7 @@
   }
 
   function fail() {
-    problem.textContent = 'The video could not load. Please close it and try again.';
+    problem.textContent = dialog ? 'The video could not load. Please close it and try again.' : 'The video could not load. Reload this page or open the original player below.';
     problem.hidden = false;
   }
 
@@ -175,6 +175,48 @@
     else { stop = () => {}; video.src = base + 'index.m3u8'; }
     const playing = video.play();
     if (playing) playing.catch(() => {});
+  }
+
+  // The standalone watch page shares the same local stream as the carousel.
+  const inline = document.querySelector('video[data-episode]');
+  if (inline && Object.hasOwn(videos, inline.dataset.episode)) {
+    video = inline;
+    problem = document.querySelector('[data-playback-error]');
+    const base = '/assets/interviews/' + inline.dataset.episode + '/';
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = base + 'index.m3u8';
+    } else if ('MediaSource' in window) {
+      stop = stream(base);
+    } else {
+      fail();
+    }
+    video.addEventListener('error', fail);
+    let requestedTime = null;
+    function goTo(seconds, play) {
+      if (!Number.isFinite(seconds) || seconds < 0) return;
+      requestedTime = seconds;
+      function applyTime() {
+        if (requestedTime !== seconds) return;
+        if (seconds < video.duration) video.currentTime = seconds;
+        requestedTime = null;
+      }
+      if (video.readyState >= 1) applyTime();
+      else video.addEventListener('loadedmetadata', applyTime, {once:true});
+      if (play) video.play().catch(() => {});
+    }
+    const offset = new URLSearchParams(location.search).get('t');
+    if (offset && /^\d{1,5}$/.test(offset)) goTo(Number(offset), false);
+    document.querySelectorAll('[data-cue]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        goTo(Number(link.dataset.cue), true);
+        history.replaceState(null, '', link.href);
+        video.scrollIntoView({block:'center'});
+        video.focus({preventScroll:true});
+      });
+    });
+    return;
   }
 
   const named = hash => { const name = hash.replace(/^#watch-/, ''); return hash.startsWith('#watch-') && Object.hasOwn(videos, name) ? name : ''; };

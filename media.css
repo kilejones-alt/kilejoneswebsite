@@ -263,3 +263,7 @@ body{font-family:"Bricolage Grotesque",Arial,sans-serif}
 .interview-player button:hover,.interview-player button:focus-visible{background:#fff;color:#181a19}
 .interview-player video{display:block;width:100%;aspect-ratio:16/9;background:#000}
 .interview-player p{margin:12px 0 0}
+
+#kj-interview-row .archive-index { text-align:center; padding:12px 15px 36px; font:400 14px/1.5 var(--mono) }
+#kj-interview-row .archive-index a { text-decoration:underline; text-underline-offset:4px }
+#kj-interview-row .archive-index a:is(:hover,:focus-visible) { color:#84219d }
