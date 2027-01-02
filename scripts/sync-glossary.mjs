@@ -21,10 +21,18 @@ const texts=new Map();
 function include(path) {
   if(texts.has(path))return;
   if(!files.includes(path))throw new Error('Missing source file '+path);
-  const text=readFileSync(resolve(src,path),'utf8')
+  let text=readFileSync(resolve(src,path),'utf8')
     .replaceAll(oldURL+'index.html',newURL)
     .replaceAll(oldURL,newURL)
     .replaceAll('/TheAntizionistGlossary/','/glossary/');
+  if (path.endsWith('.html')) {
+    // Only the github.io copies need forwarding. Keep genuine old-name aliases.
+    text=text.replace(/\n?<!-- az:legacy:start -->[\s\S]*?<!-- az:legacy:end -->/g,'');
+    const here = newURL + (path === 'index.html' ? '' : path);
+    const to = text.match(/<meta\b[^>]*content="0;\s*url=([^"]+)"[^>]*>/i)?.[1];
+    if (text.includes('az:legacy:') || (to && new URL(to, here).href === here))
+      throw new Error('Refusing to publish a self-redirect at '+here);
+  }
   texts.set(path,text);
 }
 for(const path of [...pages,'manifest.webmanifest','sitemap.xml',
@@ -48,9 +56,14 @@ for(const path of output){
   const target=resolve(dest,path);
   mkdirSync(dirname(target),{recursive:true});
   if (path.endsWith('.html') && path !== '404.html') {
-    const html = texts.get(path);
+    let html = texts.get(path);
+    // Preserve the main site's existing tab icon on a glossary refresh.
+    if (path === 'index.html' && existsSync(target)) {
+      const icon = readFileSync(target,'utf8').match(/<link id="kj-tab-icon"[^>]*>\s*<script defer src="[^"]*tab-icons[^"]*"><\/script>/)?.[0];
+      if (icon) html = html.replace(/<link\b[^>]*\brel="icon"[^>]*>/, () => icon);
+    }
     const alias = html.match(/<meta\b[^>]*content="0;\s*url=([^"]+)"[^>]*>/i)?.[1];
-    const source = alias ? texts.get(alias.split(/[?#]/)[0]) : '';
+    const source = alias ? texts.get(alias.replace(newURL,'').split(/[?#]/)[0]) : '';
     const palette = path === 'index.html' ? 'glossary-home' : path === 'privacy.html' ? 'contact' : 'glossary';
     writeFileSync(target, withShareCard(html, palette, source));
   } else if(texts.has(path))writeFileSync(target,texts.get(path));
